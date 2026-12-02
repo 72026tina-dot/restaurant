@@ -220,6 +220,11 @@
   .ostep { display:flex; gap:4px; align-items:center; } .ostep .btn { width:38px; min-height:42px; padding:0; font-size:1.2rem; } .ostep .tin { width:60px; text-align:center; padding:6px; }
   .rec.done { opacity:.6; } .rec.done .t1 { text-decoration:none; } .done-ck { width:26px; height:26px; border-radius:50%; background:#cdeedd; color:var(--inc); display:flex; align-items:center; justify-content:center; font-weight:900; flex:none; }
   .done-card { background:#f4f1f2; } .done-card h2 { color:var(--muted); }
+  details.pin-more { margin-top:22px; text-align:center; } details.pin-more summary { color:var(--muted); font-size:.88rem; text-decoration:underline; cursor:pointer; list-style:none; } details.pin-more[open] { text-align:left; }
+  #nav .ic[data-badge]:not([data-badge=""]) { position:relative; } #nav .ic[data-badge]:not([data-badge=""])::after { content:attr(data-badge); position:absolute; top:-4px; right:-12px; background:#e0705a; color:#fff; font-size:.65rem; font-weight:700; border-radius:9px; padding:1px 5px; line-height:1.3; }
+  .sk-row { display:grid; grid-template-columns:minmax(0,1fr) 64px 70px; gap:6px; align-items:center; padding:5px 0; border-bottom:1px dashed var(--border); } .sk-row:last-child { border-bottom:0; }
+  .sk-row label { font-weight:600; } .sk-row label small { display:block; font-weight:400; } .sk-row .tin { text-align:center; padding:6px; min-height:42px; }
+  .sk-head { font-size:.75rem; color:var(--muted); text-align:center; border:0; padding:2px 0; }
   .wplus { color:var(--border); font-size:1rem; line-height:40px; } .wt tr.cnt td, .wt tr.cnt th { height:auto; cursor:default; font-size:.72rem; color:var(--muted); }
   .warn-txt { color:var(--warn); font-weight:700; font-size:.9rem; white-space:nowrap; }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
@@ -336,6 +341,7 @@ onAuthStateChanged(auth, async user => {
     S.cfg = Object.assign({ stores:{}, inc:[], exp:[] }, cfg || DEFAULT_CFG);
     onValue(ref(db, 'lg_config'), snap => { if (snap.val()) { S.cfg = Object.assign({ stores:{}, inc:[], exp:[] }, snap.val()); softRender(); } });
     const ym = ymOf(todayKey()); watchMonth(ym); watchMonth(shiftYm(ym, -1));
+    watchVendors(); watchOrders(ym); watchOrders(shiftYm(ym, -1));
     $('nav-hr').classList.toggle('hidden', !canSched()); if (canSched()) { watchHr(); watchPays(ym); watchPays(shiftYm(ym, -1)); }
     $('nav').classList.remove('hidden');
     go('home');
@@ -1727,14 +1733,22 @@ function openDayQuad(day) {
 }
 
 /* ---------------- 叫貨 ----------------
-   lg_vendors/{vid}        {name, stores:[店id], items:'雞腿 斤\n雞蛋 箱', pay:'貨到付款'|'月結', tail(訊息結尾), order}
-   lg_orders/{月}/{oid}    {d(叫貨日), dd(送貨日), s, v, vn, lines:[{n,q,u}], note, by, ts, st:'sent'|'got', amt, rec:{ym,id}}
-   流程：選店 → 選廠商 → 填數量 → 複製訊息貼到 LINE → 貨到了按「到了」填金額 → 自動記一筆進貨支出 */
+   lg_vendors/{vid}        {name, stores:[店id], items:'雞腿 斤 30\n雞蛋 箱', pay, tail, order}   ← 30＝平常要備的量（可不寫）
+   lg_orders/{月}/{oid}    {d, dd, s, v, vn, lines:[{n,q,u}], note, msg, by, ts, st:'sent'|'got', amt, gd, rec, req}
+   lg_reqs/{月}/{rid}      店長盤點後的叫貨申請 {d, s, by, lines:[{v,vn,n,u,have,q}], note, st:'req'|'done', vdone:{vid:oid}, ts}
+   流程：店長盤點 → 送出申請（可複製 LINE 通知媽媽）→ 媽媽在「待處理」一鍵產生各廠商的叫貨訊息 → 貼給廠商 → 貨到按「到了」記支出 */
 function watchVendors() { if (S.vOn) return; S.vOn = true; onValue(ref(db, 'lg_vendors'), snap => { S.vendors = snap.val() || {}; softRender(); }, () => {}); }
-function watchOrders(ym) { S.oWatch = S.oWatch || new Set(); if (S.oWatch.has(ym)) return; S.oWatch.add(ym); onValue(ref(db, `lg_orders/${ym}`), snap => { (S.orders = S.orders || {})[ym] = snap.val() || {}; softRender(); }, () => {}); }
-const vendorsSorted = () => Object.entries(S.vendors || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)));
-const vItems = v => String(v.items || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.+?)[\s／/]+(\S{1,3})$/); return m ? { n:m[1].trim(), u:m[2] } : { n:l, u:'' }; });
-const ordersOf = ym => Object.entries((S.orders || {})[ym] || {}).map(([id, o]) => ({ id, ym, ...o }));
+function watchOrders(ym) { S.oWatch = S.oWatch || new Set(); if (S.oWatch.has(ym)) return; S.oWatch.add(ym);
+  onValue(ref(db, `lg_orders/${ym}`), snap => { (S.orders = S.orders || {})[ym] = snap.val() || {}; softRender(); }, () => {});
+  onValue(ref(db, `lg_reqs/${ym}`), snap => { (S.reqs = S.reqs || {})[ym] = snap.val() || {}; navBadge(); softRender(); }, () => {}); }
+const myStoreOk = sid => !myStoreIds() || myStoreIds().includes(sid);
+const orderStores = () => storesSorted().filter(s => myStoreOk(s.id));
+const vendorsSorted = () => Object.entries(S.vendors || {}).map(([id, v]) => ({ id, ...v })).filter(v => !myStoreIds() || (v.stores || []).some(myStoreOk)).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)));
+const vItems = v => String(v.items || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.+?)[\s／/]+(\D{1,3})(?:\s+(\d+(?:\.\d+)?))?$/); return m ? { n:m[1].trim(), u:m[2], par:m[3] ? Number(m[3]) : null } : { n:l, u:'', par:null }; });
+const ordersOf = ym => Object.entries((S.orders || {})[ym] || {}).map(([id, o]) => ({ id, ym, ...o })).filter(o => myStoreOk(o.s));
+const reqsOf = ym => Object.entries((S.reqs || {})[ym] || {}).map(([id, o]) => ({ id, ym, ...o })).filter(o => myStoreOk(o.s));
+const pendingReqs = () => [ymOf(todayKey()), shiftYm(ymOf(todayKey()), -1)].flatMap(reqsOf).filter(r => r.st !== 'done').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+function navBadge() { const b = document.querySelector('#nav [data-go="order"] .ic'); if (!b) return; const n = pendingReqs().length; b.dataset.badge = n ? String(n) : ''; }
 const expBuyCat = () => S.cfg.exp.find(c => /進貨|材料|食材/.test(c)) || S.cfg.exp[0] || '進貨/材料';
 function orderMsg(o) {
   const L = [`${o.vn} 您好，我是${storeOf(o.s).name}`, `${o.dd ? md(o.dd) + ' ' : ''}要叫：`];
@@ -1745,38 +1759,49 @@ function orderMsg(o) {
 }
 function renderOrder() {
   watchVendors(); const ym = S.oYm || (S.oYm = ymOf(todayKey())); watchOrders(ym); watchOrders(shiftYm(ym, -1));
-  const [y, m] = ym.split('-').map(Number);
-  const list = ordersOf(ym).concat(ym === ymOf(todayKey()) ? ordersOf(shiftYm(ym, -1)).filter(o => o.st !== 'got') : []).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-  const wait = list.filter(o => o.st !== 'got'), got = ordersOf(ym).filter(o => o.st === 'got').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const [y, m] = ym.split('-').map(Number), t = todayKey();
+  const reqs = pendingReqs();
+  const wait = ordersOf(ym).concat(ym === ymOf(t) ? ordersOf(shiftYm(ym, -1)) : []).filter(o => o.st !== 'got').sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const got = ordersOf(ym).filter(o => o.st === 'got').sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const card = o => `<div class="rec" data-ord="${o.ym}|${esc(o.id)}"><span class="bar" style="background:${esc(storeOf(o.s).color)}"></span><div class="mid"><div class="t1">${esc(o.vn)}・${esc(storeOf(o.s).name)}</div>
       <div class="t2">${esc(md(o.d))} 叫${o.dd ? `・${esc(md(o.dd))} 送` : ''}・${esc(o.lines.map(l => `${l.n}${l.q}${l.u}`).join('、'))}</div></div>
       ${o.st === 'got' ? `<span class="amt exp">−${fmt(o.amt || 0)}</span>` : '<span class="warn-txt">等到貨</span>'}<span class="chev">›</span></div>`;
+  const reqCard = r => { const vs = [...new Set(r.lines.map(l => l.v))], done = Object.keys(r.vdone || {}).length;
+    return `<div class="rec" data-req="${r.ym}|${esc(r.id)}"><span class="bar" style="background:${esc(storeOf(r.s).color)}"></span><div class="mid"><div class="t1">${esc(storeOf(r.s).name)}・${esc(r.by)} 盤點</div>
+      <div class="t2">${esc(md(r.d))}・${r.lines.length} 樣・${vs.length} 家廠商${done ? `（已叫 ${done} 家）` : ''}</div></div><span class="warn-txt">待叫貨</span><span class="chev">›</span></div>`; };
   const byV = {}; got.forEach(o => byV[o.vn] = (byV[o.vn] || 0) + Number(o.amt || 0));
   const vt = Object.entries(byV).sort((a, b) => b[1] - a[1]), maxV = Math.max(1, ...vt.map(x => x[1]));
-  $('app').innerHTML = `<div class="head"><div class="bubble"><span>ORDER</span><span>叫貨</span></div><h1>叫貨</h1><p>選廠商、填數量，複製訊息貼到 LINE</p></div>
-    <button class="big-add" id="o-new">＋ 叫貨</button>
+  $('app').innerHTML = `<div class="head"><div class="bubble"><span>ORDER</span><span>叫貨</span></div><h1>叫貨</h1><p>盤點 → 叫貨 → 到貨記帳</p></div>
+    <div class="row" style="margin-bottom:14px"><button class="big-add" style="margin:0;flex:1" id="o-stock">📋 盤點</button><button class="big-add" style="margin:0;flex:1;background:var(--card)" id="o-new">＋ 直接叫貨</button></div>
+    ${reqs.length ? `<div class="card" style="border:2px solid var(--warn)"><h2>🔔 盤點完、還沒叫的 <small>${reqs.length} 張</small></h2>${reqs.map(reqCard).join('')}</div>` : ''}
     <div class="card"><h2>等到貨 <small>${wait.length} 張</small></h2>${wait.map(card).join('') || '<div class="empty">沒有在等的貨</div>'}</div>
-    <div class="cal-nav"><button id="o-prev">‹</button><span class="t">${y} 年 ${m} 月</span><button id="o-next" ${ym >= ymOf(todayKey()) ? 'disabled' : ''}>›</button></div>
-    <div class="card"><h2>已到貨 <small>按「到了」會自動記成進貨支出</small></h2>${got.map(card).join('') || '<div class="empty">這個月還沒有</div>'}</div>
-    ${vt.length ? `<div class="card"><h2>${m} 月各廠商進貨</h2>${vt.map(([n, v]) => `<div class="bar-row"><div class="top"><span>${esc(n)}</span><span class="num exp">${fmt(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${v / maxV * 100}%;background:var(--exp)"></div></div></div>`).join('')}</div>` : ''}
-    <div class="card"><h2>廠商名單 <small>點廠商可以改品項</small></h2>
-      ${vendorsSorted().map(v => `<div class="rec" data-ven="${esc(v.id)}"><div class="mid"><div class="t1">${esc(v.name)}</div><div class="t2">${esc((v.stores || []).map(id => storeOf(id).name).join('、') || '還沒選店')}・${vItems(v).length} 樣・${esc(v.pay || '貨到付款')}</div></div><span class="chev">›</span></div>`).join('') || '<div class="empty">還沒有廠商</div>'}
-      <button class="btn" style="width:100%;margin-top:10px" id="o-addv">＋ 新增廠商</button></div>`;
+    <details class="card more" ${S.oOpenGot ? 'open' : ''} id="o-got-d"><summary>已到貨・${m} 月 <small class="muted">${got.length} 張</small></summary>
+      <div class="cal-nav" style="margin-top:10px"><button id="o-prev">‹</button><span class="t">${y} 年 ${m} 月</span><button id="o-next" ${ym >= ymOf(t) ? 'disabled' : ''}>›</button></div>
+      ${got.map(card).join('') || '<div class="empty">這個月還沒有</div>'}
+      ${vt.length ? `<h2 style="margin-top:14px">${m} 月各廠商進貨</h2>${vt.map(([n, v]) => `<div class="bar-row"><div class="top"><span>${esc(n)}</span><span class="num exp">${fmt(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${v / maxV * 100}%;background:var(--exp)"></div></div></div>`).join('')}` : ''}</details>
+    <details class="card more" ${S.oOpenVen ? 'open' : ''} id="o-ven-d"><summary>廠商和品項 <small class="muted">${vendorsSorted().length} 家</small></summary>
+      ${vendorsSorted().map(v => `<div class="rec" data-ven="${esc(v.id)}"><div class="mid"><div class="t1">${esc(v.name)}</div><div class="t2">${esc((v.stores || []).filter(myStoreOk).map(id => storeOf(id).name).join('、') || '還沒選店')}・${vItems(v).length} 樣・${esc(v.pay || '貨到付款')}</div></div><span class="chev">›</span></div>`).join('') || '<div class="empty">還沒有廠商</div>'}
+      <button class="btn" style="width:100%;margin-top:10px" id="o-addv">＋ 新增廠商</button></details>`;
   $('o-new').onclick = () => vendorsSorted().length ? openOrderNew({}) : (toast('先新增廠商'), openVendor(null));
+  $('o-stock').onclick = () => vendorsSorted().length ? openStock({}) : (toast('先新增廠商和品項'), openVendor(null));
   $('o-addv').onclick = () => openVendor(null);
   $('o-prev').onclick = () => { S.oYm = shiftYm(ym, -1); render(); };
-  $('o-next').onclick = () => { if (ym < ymOf(todayKey())) { S.oYm = shiftYm(ym, 1); render(); } };
+  $('o-next').onclick = () => { if (ym < ymOf(t)) { S.oYm = shiftYm(ym, 1); render(); } };
+  $('o-got-d').ontoggle = e => S.oOpenGot = e.target.open; $('o-ven-d').ontoggle = e => S.oOpenVen = e.target.open;
   $('app').querySelectorAll('[data-ven]').forEach(el => el.onclick = () => openVendor(el.dataset.ven));
   $('app').querySelectorAll('[data-ord]').forEach(el => el.onclick = () => { const [oym, id] = el.dataset.ord.split('|'); openOrderView(oym, id); });
+  $('app').querySelectorAll('[data-req]').forEach(el => el.onclick = () => { const [rym, id] = el.dataset.req.split('|'); openReqView(rym, id); });
+  navBadge();
 }
 function openVendor(id) {
   const o = id ? (S.vendors || {})[id] : null;
-  const f = { name:o?.name || '', stores:[...(o?.stores || [])], items:o?.items || '', pay:o?.pay || '貨到付款', tail:o?.tail || '' };
+  const f = { name:o?.name || '', stores:[...(o?.stores || (myStoreIds() && myStoreIds().length === 1 ? myStoreIds() : []))], items:o?.items || '', pay:o?.pay || '貨到付款', tail:o?.tail || '' };
   const draw = () => {
     $('sheet-root').innerHTML = `<div class="sheet-bg" id="vn-bg"></div><div class="sheet"><h3>${o ? '修改廠商' : '新增廠商'}</h3>
       <div class="label">廠商名字（LINE 上怎麼叫他）</div><input class="tin" id="vn-name" maxlength="16" value="${esc(f.name)}" placeholder="例：泰成">
-      <div class="label">送哪幾間店</div><div class="chips">${storesSorted().map(s => `<button class="chip ${f.stores.includes(s.id) ? 'on' : ''}" data-vs="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>
-      <div class="label">賣什麼（一行一樣，後面空一格寫單位）</div><textarea class="tin" id="vn-items" style="min-height:130px" placeholder="雞腿 斤\n雞蛋 箱\n高麗菜 顆">${esc(f.items)}</textarea>
+      <div class="label">送哪幾間店</div><div class="chips">${orderStores().map(s => `<button class="chip ${f.stores.includes(s.id) ? 'on' : ''}" data-vs="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>
+      <div class="label">賣什麼（一行一樣：品名 單位 平常要備多少）</div><textarea class="tin" id="vn-items" style="min-height:130px" placeholder="雞腿 斤 30\n雞蛋 箱 3\n高麗菜 顆">${esc(f.items)}</textarea>
+      <div class="muted" style="margin-top:4px;line-height:1.6">最後的數字是「平常要備的量」，可以不寫。有寫的話，盤點時填「剩多少」就會自動算出要叫多少。</div>
       <div class="label">怎麼付錢</div><div class="chips">${['貨到付款', '月結'].map(p => `<button class="chip ${f.pay === p ? 'on' : ''}" data-vp="${p}">${p}</button>`).join('')}</div>
       <div class="label">訊息最後要加的話（可不填）</div><input class="tin" id="vn-tail" maxlength="60" value="${esc(f.tail)}" placeholder="例：麻煩明天早上 9 點前送到，謝謝！">
       <div class="row" style="margin-top:16px">${o ? '<button class="btn danger" id="vn-del">刪除</button>' : ''}<button class="btn" id="vn-cancel">取消</button><button class="btn pri" id="vn-save">儲存</button></div></div>`;
@@ -1786,14 +1811,78 @@ function openVendor(id) {
     $('vn-bg').onclick = closeSheet; $('vn-cancel').onclick = closeSheet;
     if ($('vn-del')) $('vn-del').onclick = async () => { const b = $('vn-del'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定刪？'; b.classList.add('sure'); return; } try { await set(ref(db, `lg_vendors/${id}`), null); closeSheet(); toast('已刪除'); } catch (e) { alert('刪除失敗：' + (e.code || e.message)); } };
     $('vn-save').onclick = async () => { read(); if (!f.name.trim()) return toast('請填廠商名字'); if (!f.stores.length) return toast('請選送哪幾間店');
+      const keep = (o?.stores || []).filter(x => !myStoreOk(x));   // 店長看不到的店，原本有勾就保留
       const vid = id || 'v' + rid();
-      try { await set(ref(db, `lg_vendors/${vid}`), { name:f.name.trim(), stores:f.stores, items:f.items.trim(), pay:f.pay, tail:f.tail.trim(), order:o?.order || Date.now() }); closeSheet(); toast('✅ 已儲存'); }
+      try { await set(ref(db, `lg_vendors/${vid}`), { name:f.name.trim(), stores:[...new Set([...keep, ...f.stores])], items:f.items.trim(), pay:f.pay, tail:f.tail.trim(), order:o?.order || Date.now() }); closeSheet(); toast('✅ 已儲存'); }
       catch (e) { alert('儲存失敗：' + (e.code || e.message)); } };
   };
   draw();
 }
+/* 盤點：選店 → 這間店所有廠商的品項，填「剩多少」，自動算「要叫」→ 送出申請 */
+function openStock(pre) {
+  const st0 = orderStores();
+  const f = { s:pre.s || (st0.length === 1 ? st0[0].id : ''), have:{}, q:{}, note:'' };
+  const draw = () => {
+    const vs = f.s ? vendorsSorted().filter(v => (v.stores || []).includes(f.s) && vItems(v).length) : [];
+    $('sheet-root').innerHTML = `<div class="sheet-bg" id="sk-bg"></div><div class="sheet"><h3>盤點</h3>
+      <div class="label">哪一間店</div><div class="chips">${st0.map(s => `<button class="chip ${f.s === s.id ? 'on' : ''}" data-ks2="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>
+      ${f.s ? (vs.length ? `<div class="muted" style="margin:8px 0;line-height:1.6">填「剩多少」，有設平常要備的量會自動算「要叫」；不夠的也可以直接改「要叫」。</div>
+        ${vs.map(v => `<div class="label" style="margin-top:12px">${esc(v.name)}</div><div class="card" style="padding:4px 10px">
+          <div class="sk-row sk-head"><span></span><span>剩</span><span>要叫</span></div>
+          ${vItems(v).map(it => { const k = v.id + '|' + it.n; return `<div class="sk-row"><label>${esc(it.n)}<small class="muted">${it.u ? '／' + esc(it.u) : ''}${it.par != null ? `・備 ${it.par}` : ''}</small></label>
+            <input class="tin num" inputmode="decimal" data-kh2="${esc(k)}" value="${esc(f.have[k] ?? '')}" placeholder="-"><input class="tin num" inputmode="decimal" data-kq2="${esc(k)}" value="${esc(f.q[k] ?? '')}" placeholder="0"></div>`; }).join('')}</div>`).join('')}
+        <div class="label">補充（可不填）</div><input class="tin" id="sk-note" maxlength="80" value="${esc(f.note)}" placeholder="例：雞腿這週比較快用完">
+        <div class="muted" id="sk-sum" style="margin-top:8px"></div>`
+        : '<div class="empty">這間店的廠商還沒設品項，先到「廠商和品項」加</div>') : ''}
+      <div class="row" style="margin-top:14px"><button class="btn" id="sk-cancel">取消</button>${vs.length ? '<button class="btn pri" id="sk-send">送出叫貨申請</button>' : ''}</div></div>`;
+    const lines = () => vs.flatMap(v => vItems(v).map(it => { const k = v.id + '|' + it.n, q = Number(f.q[k]); return q > 0 ? { v:v.id, vn:v.name, n:it.n, u:it.u, have:f.have[k] === undefined || f.have[k] === '' ? null : Number(f.have[k]), q } : null; }).filter(Boolean));
+    const sum = () => { const ls = lines(); if ($('sk-sum')) $('sk-sum').textContent = ls.length ? `要叫 ${ls.length} 樣：${ls.map(l => l.n + l.q + l.u).join('、')}` : '還沒有要叫的'; };
+    $('sheet-root').querySelectorAll('[data-ks2]').forEach(b => b.onclick = () => { f.s = b.dataset.ks2; f.have = {}; f.q = {}; draw(); });
+    $('sheet-root').querySelectorAll('[data-kh2]').forEach(i => i.oninput = () => { const k = i.dataset.kh2; f.have[k] = i.value.trim();
+      const [vid, n] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)], it = vItems(S.vendors[vid]).find(x => x.n === n);
+      if (it && it.par != null && f.have[k] !== '') { const need = Math.max(0, Math.round((it.par - Number(f.have[k])) * 10) / 10); f.q[k] = need ? String(need) : ''; const qi = $('sheet-root').querySelector(`[data-kq2="${CSS.escape(k)}"]`); if (qi) qi.value = f.q[k]; }
+      sum(); });
+    $('sheet-root').querySelectorAll('[data-kq2]').forEach(i => i.oninput = () => { f.q[i.dataset.kq2] = i.value.trim(); sum(); });
+    if ($('sk-note')) $('sk-note').oninput = e => f.note = e.target.value;
+    sum();
+    $('sk-bg').onclick = closeSheet; $('sk-cancel').onclick = closeSheet;
+    if ($('sk-send')) $('sk-send').onclick = async () => {
+      const ls = lines(); if (!ls.length) return toast('還沒有要叫的東西');
+      const ym = ymOf(todayKey()), rid2 = 'q' + rid(), req = { d:todayKey(), s:f.s, by:S.me.name, lines:ls, note:f.note.trim(), st:'req', ts:Date.now() };
+      try { await set(ref(db, `lg_reqs/${ym}/${rid2}`), req); openReqSent(req); } catch (e) { alert('送出失敗：' + (e.code || e.message)); }
+    };
+  };
+  draw();
+}
+const reqText = r => { const by = {}; r.lines.forEach(l => (by[l.vn] = by[l.vn] || []).push(`${l.n} ${l.q}${l.u}`));
+  return [`📋 ${storeOf(r.s).name} ${md(r.d)} 盤點完，需要叫貨：`, ...Object.entries(by).map(([vn, xs]) => `【${vn}】${xs.join('、')}`), ...(r.note ? [`補充：${r.note}`] : []), '', '已經送到記帳本的「叫貨」，麻煩幫忙叫 🙏'].join('\n'); };
+function openReqSent(r) {
+  $('sheet-root').innerHTML = `<div class="sheet-bg" id="rs-bg"></div><div class="sheet"><div class="done-box card"><div class="big">✅</div><div style="font-size:1.1rem">申請送出了</div>
+    <div class="muted" style="margin-top:6px">負責叫貨的人打開「叫貨」就會看到，底下的按鈕也會出現紅點。</div></div>
+    <div class="label">要不要也傳 LINE 提醒一下？（可以直接改字）</div><textarea class="tin" id="rs-txt" style="min-height:140px;line-height:1.6">${esc(reqText(r))}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" id="rs-close">不用</button><button class="btn pri" id="rs-copy">📋 複製，去 LINE 貼</button></div></div>`;
+  $('rs-bg').onclick = closeSheet; $('rs-close').onclick = closeSheet;
+  $('rs-copy').onclick = async () => { const ok = await Promise.race([copyText($('rs-txt').value), new Promise(res => setTimeout(() => res(false), 1500))]); toast(ok ? '✅ 已複製，貼給負責叫貨的人' : '複製失敗，請長按文字選取'); if (ok) closeSheet(); };
+}
+/* 處理店長的申請：照廠商分開，一家一家產生叫貨訊息 */
+function openReqView(ym, id) {
+  const r = ((S.reqs || {})[ym] || {})[id]; if (!r) return toast('找不到這張申請');
+  const by = {}; r.lines.forEach(l => (by[l.v] = by[l.v] || []).push(l)); const vd = r.vdone || {};
+  $('sheet-root').innerHTML = `<div class="sheet-bg" id="rv-bg"></div><div class="sheet"><h3>${esc(storeOf(r.s).name)}・${esc(md(r.d))} 盤點</h3>
+    <div class="muted">${esc(r.by)} 送的${r.note ? `・${esc(r.note)}` : ''}</div>
+    ${Object.entries(by).map(([vid, ls]) => `<div class="card" style="margin-top:10px;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(ls[0].vn)}</b>${vd[vid] ? '<span class="inc" style="font-weight:700">✓ 已叫</span>' : `<button class="btn pri" style="padding:6px 12px;min-height:38px" data-rvv="${esc(vid)}">跟他叫</button>`}</div>
+      <div class="muted" style="margin-top:6px;line-height:1.7">${ls.map(l => `${esc(l.n)} <b style="color:var(--text)">${l.q}${esc(l.u)}</b>${l.have != null ? `（剩 ${l.have}）` : ''}`).join('<br>')}</div></div>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn danger" id="rv-del">刪除申請</button><button class="btn" id="rv-close">關閉</button>${Object.keys(vd).length < Object.keys(by).length ? '<button class="btn" id="rv-done">不叫了，結案</button>' : ''}</div></div>`;
+  $('rv-bg').onclick = closeSheet; $('rv-close').onclick = closeSheet;
+  $('rv-del').onclick = async () => { const b = $('rv-del'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定刪？'; b.classList.add('sure'); return; } try { await set(ref(db, `lg_reqs/${ym}/${id}`), null); closeSheet(); toast('已刪除'); } catch (e) { alert('刪除失敗：' + (e.code || e.message)); } };
+  if ($('rv-done')) $('rv-done').onclick = async () => { try { await set(ref(db, `lg_reqs/${ym}/${id}/st`), 'done'); closeSheet(); toast('已結案'); } catch (e) { alert('失敗：' + (e.code || e.message)); } };
+  $('sheet-root').querySelectorAll('[data-rvv]').forEach(b => b.onclick = () => { const vid = b.dataset.rvv, ls = by[vid], q = {}, extra = [];
+    const known = vItems(S.vendors[vid] || {}).map(x => x.n); ls.forEach(l => known.includes(l.n) ? q[l.n] = String(l.q) : extra.push(`${l.n} ${l.q}${l.u}`));
+    openOrderNew({ s:r.s, v:vid, q, extra:extra.join('\n'), note:'', req:{ ym, id }, back:() => openReqView(ym, id) }); });
+}
 function openOrderNew(pre) {
-  const f = { s:pre.s || '', v:pre.v || '', q:{ ...(pre.q || {}) }, extra:pre.extra || '', dd:pre.dd || addDays(todayKey(), 1), note:pre.note || '' };
+  const st0 = orderStores();
+  const f = { s:pre.s || (st0.length === 1 ? st0[0].id : ''), v:pre.v || '', q:{ ...(pre.q || {}) }, extra:pre.extra || '', dd:pre.dd || addDays(todayKey(), 1), note:pre.note || '' };
   const draw = () => {
     const vs = vendorsSorted().filter(v => !f.s || (v.stores || []).includes(f.s));
     if (f.v && !vs.some(v => v.id === f.v)) f.v = '';
@@ -1801,8 +1890,8 @@ function openOrderNew(pre) {
     const lines = () => items.filter(it => Number(f.q[it.n]) > 0).map(it => ({ n:it.n, q:Number(f.q[it.n]), u:it.u })).concat(f.extra.split('\n').map(x => x.trim()).filter(Boolean).map(x => ({ n:x, q:'', u:'' })));
     const preview = v && f.s ? orderMsg({ s:f.s, v:f.v, vn:v.name, dd:f.dd, lines:lines(), note:f.note.trim() }) : '';
     $('sheet-root').innerHTML = `<div class="sheet-bg" id="on-bg"></div><div class="sheet"><h3>叫貨</h3>
-      <div class="label">哪一間店</div><div class="chips">${storesSorted().map(s => `<button class="chip ${f.s === s.id ? 'on' : ''}" data-os="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>
-      ${f.s ? `<div class="label">跟哪家叫</div><div class="chips">${vs.map(x => `<button class="chip ${f.v === x.id ? 'on' : ''}" data-ov="${esc(x.id)}">${esc(x.name)}</button>`).join('') || '<span class="muted">這間店還沒有廠商，到下面「廠商名單」新增</span>'}</div>` : ''}
+      <div class="label">哪一間店</div><div class="chips">${st0.map(s => `<button class="chip ${f.s === s.id ? 'on' : ''}" data-os="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>
+      ${f.s ? `<div class="label">跟哪家叫</div><div class="chips">${vs.map(x => `<button class="chip ${f.v === x.id ? 'on' : ''}" data-ov="${esc(x.id)}">${esc(x.name)}</button>`).join('') || '<span class="muted">這間店還沒有廠商，到「廠商和品項」新增</span>'}</div>` : ''}
       ${v ? `<div class="label">要多少（不要的空著）</div><div class="card" style="padding:6px 12px">${items.map(it => `<div class="bt-row orow"><label>${esc(it.n)}${it.u ? `<small class="muted">（${esc(it.u)}）</small>` : ''}</label>
           <div class="ostep"><button class="btn" data-oq="${esc(it.n)}|-1">−</button><input class="tin num" inputmode="decimal" data-oqi="${esc(it.n)}" value="${esc(f.q[it.n] || '')}" placeholder="0"><button class="btn" data-oq="${esc(it.n)}|1">＋</button></div></div>`).join('') || '<div class="muted">這家還沒設品項，可以直接打在下面</div>'}</div>
         <div class="label">其他要叫的（一行一樣，例：豬油 2 桶）</div><textarea class="tin" id="on-extra" style="min-height:60px">${esc(f.extra)}</textarea>
@@ -1817,13 +1906,17 @@ function openOrderNew(pre) {
     $('sheet-root').querySelectorAll('[data-oq]').forEach(b => b.onclick = () => { const [n, d] = b.dataset.oq.split('|'), i = $('sheet-root').querySelector(`[data-oqi="${CSS.escape(n)}"]`); i.value = String(Math.max(0, (Number(i.value) || 0) + Number(d)) || ''); refreshMsg(); });
     $('sheet-root').querySelectorAll('[data-oqi]').forEach(i => i.oninput = refreshMsg);
     ['on-extra', 'on-note'].forEach(k => { if ($(k)) $(k).oninput = refreshMsg; }); if ($('on-dd')) $('on-dd').onchange = refreshMsg;
-    $('on-bg').onclick = closeSheet; $('on-cancel').onclick = closeSheet;
+    $('on-bg').onclick = closeSheet; $('on-cancel').onclick = pre.back || closeSheet;
     if ($('on-copy')) $('on-copy').onclick = async () => {
       read(); const ls = lines(); if (!ls.length) return toast('還沒填要叫什麼');
       const msg = $('on-msg').value, copying = copyText(msg);
-      const ym = ymOf(todayKey()), oid = 'o' + rid();
-      try { await set(ref(db, `lg_orders/${ym}/${oid}`), { d:todayKey(), dd:f.dd, s:f.s, v:f.v, vn:v.name, lines:ls, note:f.note.trim(), msg, by:S.me.name, ts:Date.now(), st:'sent' });
-        closeSheet(); const ok = await Promise.race([copying, new Promise(res => setTimeout(() => res(false), 1500))]); toast(ok ? '✅ 已複製，去 LINE 貼給廠商' : '已記下來；請點這張單按「再複製一次」'); }
+      const ym = ymOf(todayKey()), oid = 'o' + rid(), upd = {};
+      upd[`lg_orders/${ym}/${oid}`] = { d:todayKey(), dd:f.dd, s:f.s, v:f.v, vn:v.name, lines:ls, note:f.note.trim(), msg, by:S.me.name, ts:Date.now(), st:'sent', ...(pre.req ? { req:pre.req } : {}) };
+      if (pre.req) { const rq = ((S.reqs || {})[pre.req.ym] || {})[pre.req.id]; upd[`lg_reqs/${pre.req.ym}/${pre.req.id}/vdone/${f.v}`] = oid;
+        const vids = [...new Set((rq?.lines || []).map(l => l.v))], done = new Set([...Object.keys(rq?.vdone || {}), f.v]); if (vids.every(x => done.has(x))) upd[`lg_reqs/${pre.req.ym}/${pre.req.id}/st`] = 'done'; }
+      try { await update(ref(db), upd);
+        const ok = await Promise.race([copying, new Promise(res => setTimeout(() => res(false), 1500))]); toast(ok ? '✅ 已複製，去 LINE 貼給廠商' : '已記下來；請點這張單按「再複製一次」');
+        if (pre.req && upd[`lg_reqs/${pre.req.ym}/${pre.req.id}/st`] !== 'done') setTimeout(() => openReqView(pre.req.ym, pre.req.id), 80); else closeSheet(); }
       catch (e) { alert('儲存失敗：' + (e.code || e.message)); }
     };
   };
@@ -1894,18 +1987,23 @@ function renderSettings() {
   const tabs = [['me', '我的帳號']]; if (admin) tabs.push(['stores', '店家'], ['cats', '類別'], ['people', '家人']);
   if (!tabs.some(t => t[0] === setTab)) setTab = 'me';
   $('app').innerHTML = `<div class="head"><div class="bubble"><span>SETTINGS</span><span>${esc(S.me.name)}</span></div><h1>設定</h1></div>
-    <div class="seg">${tabs.map(([k, l]) => `<button class="${setTab === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('')}</div><div id="set-body"></div>`;
+    ${tabs.length > 1 ? `<div class="seg">${tabs.map(([k, l]) => `<button class="${setTab === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('')}</div>` : ''}<div id="set-body"></div>`;
   $('app').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setTab = b.dataset.st; render(); });
   ({ me: setMe, stores: setStores, cats: setCats, people: setPeople })[setTab]($('set-body'));
 }
 function setMe(box) {
   box.innerHTML = `<div class="card"><h2>${esc(S.me.name)} ${S.me.role === 'admin' ? '<span class="badge">管理者</span>' : ''}</h2>
-    <div class="label">換新的 PIN 碼（4 位數）</div><input class="tin" id="m-pin" inputmode="numeric" maxlength="4" placeholder="新的 PIN">
-    <button class="btn pri" style="width:100%;margin-top:10px" id="m-save">更換 PIN</button></div>
-    <button class="btn" style="width:100%" id="m-out">登出（換別人用）</button>`;
+    <div class="muted" style="line-height:1.7">${esc(permBadges(S.me).replace(/<[^>]+>/g, ' ').trim().split(/\s+/).join('・'))}</div></div>
+    <button class="btn" style="width:100%" id="m-out">登出（換別人用）</button>
+    <details class="pin-more"><summary>更換 PIN 碼</summary>
+      <div class="muted" style="margin:8px 0;line-height:1.6">換了要自己記好，別人（包括 Tina）都看不到新的 PIN。忘記的話要請管理者幫你重設。</div>
+      <input class="tin" id="m-pin" inputmode="numeric" maxlength="4" placeholder="新的 PIN（4 位數）" type="password">
+      <input class="tin" id="m-pin2" inputmode="numeric" maxlength="4" placeholder="再打一次" type="password" style="margin-top:8px">
+      <button class="btn" style="width:100%;margin-top:10px" id="m-save">確定更換</button></details>`;
   $('m-save').onclick = async () => {
     const pin = $('m-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return toast('PIN 要 4 位數字');
-    try { await updatePassword(auth.currentUser, pwOf(S.me.pid, pin)); toast('✅ PIN 換好了'); $('m-pin').value = ''; }
+    if (pin !== $('m-pin2').value.trim()) return toast('兩次打的不一樣');
+    try { await updatePassword(auth.currentUser, pwOf(S.me.pid, pin)); toast('✅ PIN 換好了，請記好新的 PIN'); $('m-pin').value = ''; $('m-pin2').value = ''; }
     catch (e) { alert(e.code === 'auth/requires-recent-login' ? '為了安全，請先登出再登入一次，再來換 PIN。' : '更換失敗：' + (e.code || e.message)); }
   };
   $('m-out').onclick = doLogout;
@@ -1913,7 +2011,7 @@ function setMe(box) {
 function doLogout() {
   if (!confirm(`要登出「${S.me?.name || ''}」換別人用嗎？`)) return;
   S.watching.clear(); S.months = {}; S.payWatching.clear(); S.pays = {}; S.shifts = {}; S.srate = {}; S.staff = {}; S.payinfo = {}; S.emps = {}; S.hrOn = false;
-  S.hrStore = ''; S.hrTab = 'sched'; S.hrWeek = ''; signOut(auth);
+  S.hrStore = ''; S.hrTab = 'sched'; S.hrWeek = ''; S.oWatch = new Set(); S.orders = {}; S.reqs = {}; S.vOn = false; signOut(auth);
 }
 async function saveCfg(patch, msg) { try { await update(ref(db, 'lg_config'), patch); Object.assign(S.cfg, patch); toast(msg || '✅ 已儲存'); render(); } catch (e) { alert('儲存失敗：' + (e.code || e.message)); } }
 function setStores(box) {
