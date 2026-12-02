@@ -952,9 +952,13 @@ function renderHr() {
   let body = '';
   if (tab === 'sched') body = schedTabHtml(ym);
   else if (tab === 'pay') body = payTabHtml(ym);
-  else body = `<div class="card"><h2>員工名單 <small>點名字可以修改</small></h2>
-      ${empsSorted(true).filter(e => !myStoreIds() || (e.stores || []).some(id => myStoreIds().includes(id))).map(e => `<div class="rec" data-editemp="${esc(e.id)}"><div class="mid"><div class="t1">${esc(e.name)}${e.active === false ? ' <span class="badge">已離職</span>' : ''}</div><div class="t2">${esc(e.shift || '早晚都可以')}・${esc((e.stores || []).map(id => storeOf(id).name).join('、'))}${canPay() ? `・${esc(e.type || '還沒設薪水')} ${e.rate ? fmt(e.rate) : ''}${e.bonus ? `・全勤 ${fmt(e.bonus)}` : ''}` : ''}</div></div><span class="chev">›</span></div>`).join('') || '<div class="empty">還沒有員工</div>'}
-      <button class="btn" style="width:100%;margin-top:12px" id="hr-newemp">＋ 新增員工</button></div>`;
+  else body = (() => { const es = S.empStore && schedStores().some(x => x.id === S.empStore) ? S.empStore : '';
+    const list = empsSorted(true).filter(e => (!myStoreIds() || (e.stores || []).some(id => myStoreIds().includes(id))) && (!es || (e.stores || []).includes(es))).sort((a, b) => (a.active === false) - (b.active === false));
+    return `<button class="big-add" id="hr-newemp">＋ 新增員工${es ? `（${esc(storeOf(es).name)}）` : ''}</button>
+    <div class="chips" style="margin-bottom:10px">${schedStores().length > 1 ? `<button class="chip ${!es ? 'on' : ''}" data-es="">全部 <small>${empsSorted(false).filter(e => !myStoreIds() || (e.stores || []).some(id => myStoreIds().includes(id))).length}</small></button>` : ''}${schedStores().map(st => `<button class="chip ${es === st.id ? 'on' : ''}" data-es="${esc(st.id)}"><span class="dot" style="background:${esc(st.color)};margin-top:0"></span>${esc(st.name)} <small>${empsSorted(false).filter(e => (e.stores || []).includes(st.id)).length}</small></button>`).join('')}</div>
+    <div class="card"><h2>${es ? esc(storeOf(es).name) + '的' : ''}員工 <small>點名字可以修改</small></h2>
+      ${list.map(e => `<div class="rec" data-editemp="${esc(e.id)}"><div class="mid"><div class="t1">${esc(e.name)}${e.active === false ? ' <span class="badge">已離職</span>' : ''}</div><div class="t2">${esc(e.shift || '早晚都可以')}・${esc((e.stores || []).map(id => storeOf(id).name).join('、'))}${canPay() ? `・${esc(e.type || '還沒設薪水')} ${e.rate ? fmt(e.rate) : ''}${e.bonus ? `・全勤 ${fmt(e.bonus)}` : ''}` : ''}</div></div><span class="chev">›</span></div>`).join('') || '<div class="empty">還沒有員工</div>'}
+</div>`; })();
   $('app').innerHTML = `<div class="head"><div class="bubble"><span>STAFF</span><span>${canPay() ? '薪水只有你看得到' : '排班'}</span></div><h1>人事</h1></div>
     <div class="seg"><button class="${tab === 'sched' ? 'on' : ''}" data-hrtab="sched">📅 排班</button>${canPay() ? `<button class="${tab === 'pay' ? 'on' : ''}" data-hrtab="pay">💰 薪水</button>` : ''}<button class="${tab === 'emp' ? 'on' : ''}" data-hrtab="emp">👥 員工</button></div>
     ${tab !== 'emp' && !(tab === 'sched' && S.hrStore && S.hrView !== 'month') ? `<div class="cal-nav"><button id="hr-prev">‹</button><span class="t">${y} 年 ${m} 月</span><button id="hr-next" ${ym >= shiftYm(curYm, 2) ? 'disabled' : ''}>›</button></div>` : ''}
@@ -962,7 +966,8 @@ function renderHr() {
   $('app').querySelectorAll('[data-hrtab]').forEach(b => b.onclick = () => { S.hrTab = b.dataset.hrtab; render(); });
   if ($('hr-prev')) $('hr-prev').onclick = () => { S.hrYm = shiftYm(ym, -1); S.hrWeek = ''; render(); };
   if ($('hr-next')) $('hr-next').onclick = () => { if (ym < shiftYm(curYm, 2)) { S.hrYm = shiftYm(ym, 1); S.hrWeek = ''; render(); } };
-  if ($('hr-newemp')) $('hr-newemp').onclick = () => openEmp(null);
+  if ($('hr-newemp')) $('hr-newemp').onclick = () => openEmp(null, S.empStore);
+  $('app').querySelectorAll('[data-es]').forEach(b => b.onclick = () => { S.empStore = b.dataset.es; render(); });
   $('app').querySelectorAll('[data-editemp]').forEach(el => el.onclick = () => openEmp(el.dataset.editemp));
   $('app').querySelectorAll('[data-emp]').forEach(el => el.onclick = () => openEmpMonth(el.dataset.emp, ym));
   $('app').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { S.hrStore = b.dataset.hs; try { localStorage.setItem('lg_hrStore', S.hrStore); } catch (e) {} render(); });
@@ -1191,9 +1196,9 @@ function payTabHtml(ym) {
     <div class="muted" style="text-align:center;line-height:1.7">時薪的人照班表的時數自動算；有請假、代班就去「排班」改。<br>月薪的人固定，請假或加班用「扣款／加班」調整。<br>按「發薪水」和「預支」才會記一筆「${esc(salaryCat())}」支出，備註只寫「人事」。</div>`;
 }
 
-function openEmp(id) {
+function openEmp(id, preStore) {
   const o = id ? empOf(id) : null, pay = canPay();
-  const f = { name:o?.name || '', stores:[...(o?.stores || (myStoreIds() && myStoreIds().length === 1 ? myStoreIds() : []))], type:o?.type || '時薪', rate:o?.rate ? String(o.rate) : '', bonus:o?.bonus ? String(o.bonus) : '', from:todayKey(), active:o ? o.active !== false : true, shift:o?.shift || '都可以', dh:o?.dh ? String(o.dh) : '' };
+  const f = { name:o?.name || '', stores:[...(o?.stores || (preStore ? [preStore] : myStoreIds() && myStoreIds().length === 1 ? myStoreIds() : []))], type:o?.type || '時薪', rate:o?.rate ? String(o.rate) : '', bonus:o?.bonus ? String(o.bonus) : '', from:todayKey(), active:o ? o.active !== false : true, shift:o?.shift || '都可以', dh:o?.dh ? String(o.dh) : '' };
   const draw = () => {
     const rateChanged = o && pay && String(o.rate || '') !== String(f.rate) && o.type === '時薪' && f.type === '時薪' && o.rate;
     $('sheet-root').innerHTML = `<div class="sheet-bg" id="x-bg"></div><div class="sheet"><h3>${o ? '修改員工' : '新增員工'}</h3>
