@@ -218,6 +218,8 @@
   details.more summary { cursor:pointer; font-weight:700; padding:4px 0; list-style:none; } details.more summary::before { content:'▸ '; } details.more[open] summary::before { content:'▾ '; }
   .bt-row.orow { grid-template-columns:minmax(0,1fr) auto; }
   .ostep { display:flex; gap:4px; align-items:center; } .ostep .btn { width:38px; min-height:42px; padding:0; font-size:1.2rem; } .ostep .tin { width:60px; text-align:center; padding:6px; }
+  .rec.done { opacity:.6; } .rec.done .t1 { text-decoration:none; } .done-ck { width:26px; height:26px; border-radius:50%; background:#cdeedd; color:var(--inc); display:flex; align-items:center; justify-content:center; font-weight:900; flex:none; }
+  .done-card { background:#f4f1f2; } .done-card h2 { color:var(--muted); }
   .wplus { color:var(--border); font-size:1rem; line-height:40px; } .wt tr.cnt td, .wt tr.cnt th { height:auto; cursor:default; font-size:.72rem; color:var(--muted); }
   .warn-txt { color:var(--warn); font-weight:700; font-size:.9rem; white-space:nowrap; }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
@@ -968,6 +970,7 @@ function renderHr() {
   if ($('hr-next')) $('hr-next').onclick = () => { if (ym < shiftYm(curYm, 2)) { S.hrYm = shiftYm(ym, 1); S.hrWeek = ''; render(); } };
   if ($('hr-newemp')) $('hr-newemp').onclick = () => openEmp(null, S.empStore);
   $('app').querySelectorAll('[data-es]').forEach(b => b.onclick = () => { S.empStore = b.dataset.es; render(); });
+  $('app').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { S.payStore = b.dataset.ps; render(); });
   $('app').querySelectorAll('[data-editemp]').forEach(el => el.onclick = () => openEmp(el.dataset.editemp));
   $('app').querySelectorAll('[data-emp]').forEach(el => el.onclick = () => openEmpMonth(el.dataset.emp, ym));
   $('app').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { S.hrStore = b.dataset.hs; try { localStorage.setItem('lg_hrStore', S.hrStore); } catch (e) {} render(); });
@@ -978,6 +981,8 @@ function renderHr() {
   if ($('wk-prev')) $('wk-prev').onclick = () => { S.hrWeek = addDays(curWeek(), -7); S.hrYm = ymOf(S.hrWeek); render(); };
   if ($('wk-next')) $('wk-next').onclick = () => { S.hrWeek = addDays(curWeek(), 7); S.hrYm = ymOf(S.hrWeek); render(); };
   if ($('wk-today')) $('wk-today').onclick = () => { S.hrWeek = ''; S.hrYm = ymOf(todayKey()); render(); };
+  if ($('wk-img')) $('wk-img').onclick = () => shareWeek(S.hrStore, 'img');
+  if ($('wk-txt')) $('wk-txt').onclick = () => shareWeek(S.hrStore, 'text');
   $('app').querySelectorAll('[data-wsh]').forEach(el => el.onclick = ev => { ev.stopPropagation(); const [wym, id] = el.dataset.wsh.split('|'); openShiftEdit(wym, id, () => closeSheet()); });
   $('app').querySelectorAll('[data-wcell]').forEach(el => el.onclick = () => { const [d, sh, role] = el.dataset.wcell.split('|'); openSchedAdd({ d, s:S.hrStore, sh, role }); });
   if ($('hr-other')) $('hr-other').onclick = () => empsSorted(false).length ? openPay({}) : toast('請先新增員工');
@@ -1005,6 +1010,61 @@ const canShift = (e, slot) => !e.shift || e.shift === '都可以' || !slot || e.
 const mondayOf = k => addDays(k, -((new Date(k + 'T12:00:00').getDay() + 6) % 7));
 const curWeek = () => S.hrWeek || mondayOf(S.hrYm === ymOf(todayKey()) ? todayKey() : `${S.hrYm}-01`);
 /* 週班表：像紙本班表，一列一個「時段・崗位」，一欄一天 */
+/* 把一週班表傳到 LINE 群組：複製文字，或存成圖片（手機上可以直接分享到 LINE） */
+function weekData(st) {
+  const mon = curWeek(), days = [...Array(7)].map((_, i) => addDays(mon, i));
+  const all = days.flatMap(d => shiftsOf(ymOf(d)).filter(x => x.d === d && x.s === st && x.hrs > 0));
+  const sl = slotsOf(st).length ? slotsOf(st) : [''], rl = rolesOf(st).length ? rolesOf(st) : [''];
+  const groups = []; sl.forEach(a => rl.forEach(b => groups.push([a, b])));
+  all.forEach(x => { if (!groups.some(([a, b]) => a === slotOf(x) && b === (x.role || ''))) groups.push([slotOf(x), x.role || '']); });
+  const cell = (d, a, b) => all.filter(x => x.d === d && slotOf(x) === a && (x.role || '') === b).map(x => x.en + (x.hrs !== (empOf(x.e)?.dh || x.hrs) ? `(${x.hrs}h)` : ''));
+  return { mon, days, groups, cell };
+}
+function weekText(st) {
+  const { days, groups, cell } = weekData(st), L = [`📅 ${storeOf(st).name} 班表 ${md(days[0])}～${md(days[6])}`];
+  days.forEach(d => {
+    if (isClosed(st, d) && groups.every(([a, b]) => !cell(d, a, b).length)) { L.push('', `【${md(d)}】公休`); return; }
+    L.push('', `【${md(d)}】`); let any = false;
+    groups.forEach(([a, b]) => { const names = cell(d, a, b); if (names.length) { any = true; L.push(`${[a, b].filter(Boolean).join('') || '上班'}：${names.join('、')}`); } });
+    if (!any) L.push('（還沒排）');
+  });
+  L.push('', '有問題請跟店長說，謝謝 🙏');
+  return L.join('\n');
+}
+async function weekImage(st) {
+  const { days, groups, cell } = weekData(st), s = storeOf(st);
+  const cw = 150, lw = 120, hh = 70, th = 80, pad = 24, lineH = 34;
+  const rowH = groups.map(([a, b]) => Math.max(80, 16 + lineH * Math.max(1, ...days.map(d => cell(d, a, b).length))));
+  const W = pad * 2 + lw + cw * 7, H = pad * 2 + th + hh + rowH.reduce((x, y) => x + y, 0);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const F = w => `${w} 26px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+  g.fillStyle = '#fff4f7'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#3d2f35'; g.font = F('900').replace('26px', '38px'); g.fillText(`${s.name}　${md(days[0])}～${md(days[6])} 班表`, pad, pad + 44);
+  let y = pad + th; const x0 = pad + lw;
+  g.font = F('700'); g.textAlign = 'center';
+  days.forEach((d, i) => { g.fillStyle = isClosed(st, d) ? '#eadde2' : '#fbeef2'; g.fillRect(x0 + i * cw, y, cw, hh); g.fillStyle = '#3d2f35'; g.fillText('週' + WD[new Date(d + 'T12:00:00').getDay()], x0 + i * cw + cw / 2, y + 30); g.font = F('400').replace('26px', '20px'); g.fillStyle = '#8f7a83'; g.fillText(`${Number(d.slice(5, 7))}/${Number(d.slice(8))}`, x0 + i * cw + cw / 2, y + 58); g.font = F('700'); });
+  y += hh;
+  groups.forEach(([a, b], gi) => {
+    const h = rowH[gi]; g.fillStyle = colorOf({ s:st, sh:a, role:b }); g.fillRect(pad, y, lw, h); g.fillStyle = '#3d2f35'; g.font = F('700');
+    const lab = [a, b].filter(Boolean); (lab.length ? lab : ['上班']).forEach((t, k) => g.fillText(t, pad + lw / 2, y + h / 2 + (k - (lab.length - 1) / 2) * 32 + 9));
+    days.forEach((d, i) => { const names = cell(d, a, b), cx = x0 + i * cw;
+      if (isClosed(st, d) && !names.length) { g.fillStyle = '#f3e6ea'; g.fillRect(cx, y, cw, h); g.fillStyle = '#b9a6ad'; g.font = F('400'); g.fillText('休', cx + cw / 2, y + h / 2 + 9); return; }
+      g.font = F('700'); g.fillStyle = '#3d2f35'; names.forEach((n, k) => g.fillText(n.length > 6 ? n.slice(0, 6) : n, cx + cw / 2, y + 40 + k * lineH)); });
+    y += h;
+  });
+  g.strokeStyle = '#d9b8c4'; g.lineWidth = 2; let yy = pad + th;
+  [hh, ...rowH].forEach(h => { g.strokeRect(pad, yy, lw + cw * 7, h); yy += h; });
+  for (let i = 0; i <= 7; i++) g.strokeRect(x0 + i * cw, pad + th, 0, H - pad * 2 - th);
+  const b64 = cv.toDataURL('image/png').split(',')[1], bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type:'image/png' });
+}
+async function shareWeek(st, kind) {
+  if (kind === 'text') { const t = weekText(st); const ok = await Promise.race([copyText(t), new Promise(r => setTimeout(() => r(false), 1500))]); return toast(ok ? '✅ 已複製，去 LINE 群組貼上' : '複製失敗，請再試一次'); }
+  const blob = await weekImage(st), name = `${storeOf(st).name}_班表_${curWeek()}.png`, file = new File([blob], name, { type:'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`${storeOf(st).name} 班表` }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); toast('已存成圖片，到 LINE 群組傳這張圖');
+}
+
 function weekTableHtml(st) {
   const mon = curWeek(), days = [...Array(7)].map((_, i) => addDays(mon, i)), t = todayKey();
   [...new Set(days.map(ymOf))].forEach(watchPays);
@@ -1023,6 +1083,7 @@ function weekTableHtml(st) {
   return `<div class="cal-nav"><button id="wk-prev">‹</button><span class="t" style="font-size:1.05rem">${esc(md(mon))} – ${esc(md(days[6]))}</span><button id="wk-next">›</button></div>
     ${mon !== mondayOf(t) ? '<div style="text-align:center;margin:-6px 0 10px"><button class="link" id="wk-today">回到這週</button></div>' : ''}
     <div class="card" style="padding:6px;overflow-x:auto"><table class="wt"><thead>${head}</thead><tbody>${rows}<tr class="cnt"><th>人數</th>${cnt.map(c => `<td>${c || ''}</td>`).join('')}</tr></tbody></table></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn" id="wk-img">🖼️ 存成圖片傳群組</button><button class="btn" id="wk-txt">📋 複製文字</button></div>
     <div class="muted" style="text-align:center;line-height:1.7">點空格就能把人排進那一格；點名字可以改時數、請假、換班。<br>時數跟平常不一樣的會標在名字旁邊。${canPay() ? `這週時薪合計約 ${fmt(Math.round(cost))} 元。` : ''}</div>`;
 }
 function schedTabHtml(ym) {
@@ -1178,21 +1239,30 @@ function openSchedAdd(pre) {
 /* ---- 薪水 ---- */
 function payTabHtml(ym) {
   const curYm = ymOf(todayKey()), future = ym >= curYm, m = Number(ym.slice(5));
-  const ppl = monthPeople(ym);
+  const ps0 = S.payStore && storesSorted().some(x => x.id === S.payStore) ? S.payStore : '';
+  const inStore = (p, sid) => (p.e?.stores || []).includes(sid) || p.sh.some(x => x.s === sid) || p.ps.some(x => x.s === sid);
+  const allP = monthPeople(ym), ppl = ps0 ? allP.filter(p => inStore(p, ps0)) : allP;
   const due = ppl.reduce((a, p) => a + p.due, 0), out = ppl.reduce((a, p) => a + p.adv + p.paid, 0), left = ppl.reduce((a, p) => a + Math.max(0, p.left), 0);
-  const rev = recsOf(ym).filter(r => r.t === '收入').reduce((a, r) => a + r.a, 0);
-  const rows = ppl.map(p => {
+  const rev = recsOf(ym).filter(r => r.t === '收入' && (!ps0 || r.s === ps0)).reduce((a, r) => a + r.a, 0);
+  const storeChips = `<div class="chips" style="margin-bottom:10px"><button class="chip ${!ps0 ? 'on' : ''}" data-ps="">全部</button>${storesSorted().map(st => `<button class="chip ${ps0 === st.id ? 'on' : ''}" data-ps="${esc(st.id)}"><span class="dot" style="background:${esc(st.color)};margin-top:0"></span>${esc(st.name)} <small>${allP.filter(p => inStore(p, st.id) && p.due > 0).length}</small></button>`).join('')}</div>`;
+  const isDone = p => p.paid > 0 && p.left <= 0;
+  const rowHtml = p => {
     const dots = (p.e?.stores || []).map(id => `<span class="dot" style="background:${esc(storeOf(id).color)};margin:0 2px 0 0"></span>`).join('');
     const sub = p.monthly ? `月薪 ${fmt(p.e.rate)}・${p.leave ? `請假 ${p.leave} 天` : `全勤${p.bonus ? `＋${fmt(p.bonus)}` : ''}`}` : p.bonus ? `全勤＋${fmt(p.bonus)}・` + (`${future ? '排了' : '上班'} ${p.days} 天・${hrsTxt(p.hrs)}`) : `${future ? '排了' : '上班'} ${p.days} 天・${hrsTxt(p.hrs)}${ym === curYm && p.baseDone !== p.base ? `（到今天 ${fmt(p.baseDone)}）` : ''}`;
     const extra = [p.plus ? `加 ${fmt(p.plus)}` : '', p.minus ? `扣 ${fmt(p.minus)}` : '', p.adv ? `預支 ${fmt(p.adv)}` : ''].filter(Boolean).join('・');
     const st = p.due <= 0 && !p.paid ? '<span class="muted" style="font-size:.85rem">還沒有紀錄</span>'
       : p.left > 0 ? `<span class="warn-txt">待發 ${fmt(p.left)}</span>${settleOf(ym, p.id).ok ? '<br><small class="inc">已確認</small>' : settleOf(ym, p.id).sent ? '<br><small class="muted">等回覆</small>' : ''}` : p.left < 0 ? `<span class="warn-txt">多發 ${fmt(-p.left)}</span>` : '<span class="inc" style="font-weight:700;font-size:.85rem">✓ 已發清</span>';
+    if (isDone(p)) { const pd = p.ps.filter(x => x.item === '薪水').map(x => md(x.d)).pop();
+      return `<div class="rec done" data-emp="${esc(p.id)}"><span class="done-ck">✓</span><div class="mid"><div class="t1">${esc(p.name)}</div><div class="t2">${pd ? esc(pd) + ' 發的' : '已發清'}${p.left < 0 ? `・多發 ${fmt(-p.left)}` : ''}</div></div><div class="amt">${fmt(p.paid + p.adv)}</div><span class="chev">›</span></div>`; }
     return `<div class="rec" data-emp="${esc(p.id)}"><div class="mid"><div class="t1">${dots}${esc(p.name)}${p.e && p.e.active === false ? ' <span class="badge">已離職</span>' : ''}</div><div class="t2">${esc(sub)}${extra ? '・' + esc(extra) : ''}</div></div>
       <div style="text-align:right"><div class="amt">${fmt(p.due)}</div>${st}</div><span class="chev">›</span></div>`;
-  }).join('');
-  return `<button class="btn" style="width:100%;margin-bottom:16px" id="hr-other">＋ 預支／獎金／加班／扣款</button>
+  };
+  const todo = ppl.filter(p => !isDone(p)), done = ppl.filter(isDone);
+  const rows = todo.map(rowHtml).join('');
+  return `${storeChips}<button class="btn" style="width:100%;margin-bottom:16px" id="hr-other">＋ 預支／獎金／加班／扣款</button>
     <div class="sum3"><div><small>${future ? '預估應發' : `${m} 月應發`}</small><b class="exp">${fmt(due)}</b></div><div><small>已發（含預支）</small><b>${fmt(out)}</b></div><div><small>還沒發</small><b class="${left ? 'warn-txt' : ''}" style="font-size:1.05rem">${fmt(left)}</b></div></div>
-    <div class="card"><h2>${m} 月薪水 <small>${rev > 0 ? `占營業額 ${Math.round(due / rev * 1000) / 10}%` : ''}</small></h2>${rows || '<div class="empty">還沒有員工</div>'}</div>
+    <div class="card"><h2>${ps0 ? esc(storeOf(ps0).name) + ' ' : ''}${m} 月・還沒發 <small>${todo.length} 人${rev > 0 ? `・人事占營業額 ${Math.round(due / rev * 1000) / 10}%` : ''}</small></h2>${rows || (done.length ? '<div class="empty">🎉 這個月都發完了</div>' : '<div class="empty">還沒有員工</div>')}</div>
+    ${done.length ? `<div class="card done-card"><h2>✓ 已發薪 <small>${done.length} 人・點進去可以看明細</small></h2>${done.map(rowHtml).join('')}</div>` : ''}
     <div class="muted" style="text-align:center;line-height:1.7">時薪的人照班表的時數自動算；有請假、代班就去「排班」改。<br>月薪的人固定，請假或加班用「扣款／加班」調整。<br>按「發薪水」和「預支」才會記一筆「${esc(salaryCat())}」支出，備註只寫「人事」。</div>`;
 }
 
