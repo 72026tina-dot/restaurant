@@ -984,9 +984,13 @@ function renderHr() {
   $('app').querySelectorAll('[data-sday]').forEach(b => b.onclick = () => openSchedDay(b.dataset.sday));
   if ($('hr-sadd')) $('hr-sadd').onclick = () => empsSorted(false).length ? openSchedAdd({}) : (toast('請先新增員工'), S.hrTab = 'emp', render());
   if ($('hr-copy')) $('hr-copy').onclick = () => copyLastWeeks(ym);
-  $('app').querySelectorAll('[data-hv]').forEach(b => b.onclick = () => { S.hrView = b.dataset.hv; render(); });
-  if ($('wk-prev')) $('wk-prev').onclick = () => { S.hrWeek = addDays(curWeek(), -7); S.hrYm = ymOf(S.hrWeek); render(); };
-  if ($('wk-next')) $('wk-next').onclick = () => { S.hrWeek = addDays(curWeek(), 7); S.hrYm = ymOf(S.hrWeek); render(); };
+  $('app').querySelectorAll('[data-hv]').forEach(b => b.onclick = () => { const v = b.dataset.hv;
+    if (v === 'month' && S.hrView !== 'month') S.hrYm = ymOf(addDays(curWeek(), 3));
+    if (v === 'week' && S.hrView === 'month') S.hrWeek = '';
+    S.hrView = v; render(); });
+  /* 一週跨兩個月時，以週四所在的月份為準（11/30–12/6 算 12 月） */
+  if ($('wk-prev')) $('wk-prev').onclick = () => { S.hrWeek = addDays(curWeek(), -7); S.hrYm = ymOf(addDays(S.hrWeek, 3)); render(); };
+  if ($('wk-next')) $('wk-next').onclick = () => { S.hrWeek = addDays(curWeek(), 7); S.hrYm = ymOf(addDays(S.hrWeek, 3)); render(); };
   if ($('wk-today')) $('wk-today').onclick = () => { S.hrWeek = ''; S.hrYm = ymOf(todayKey()); render(); };
   if ($('wk-img')) $('wk-img').onclick = () => shareWeek(S.hrStore, 'img');
   if ($('wk-txt')) $('wk-txt').onclick = () => shareWeek(S.hrStore, 'text');
