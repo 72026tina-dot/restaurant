@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f6dde5">
+<meta name="theme-color" content="#f5f0e1">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="記帳本">
 <title>店家記帳本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
   /* VOICE: 媽媽每天用的帳本——像一本方格筆記本，字大、好按
      IDEA: 跟「統計諮詢接案表」同一套：方格紙底、牛皮紙標題條、墨色框線＋錯位陰影的立體按鈕
@@ -250,18 +250,42 @@
   .ds-sub { background:#eaf6ee; border:1.5px solid #bfe3cc; border-radius:6px; padding:8px 12px; margin-top:8px; font-size:.95rem; }
   .wplus { color:var(--border); font-size:1rem; line-height:40px; } .wt tr.cnt td, .wt tr.cnt th { height:auto; cursor:default; font-size:.72rem; color:var(--muted); }
   .warn-txt { color:var(--warn); font-weight:700; font-size:.9rem; white-space:nowrap; }
+
+  /* ===== 精簡版：米色底、深藍主色、無框卡片、膠囊按鈕 ===== */
+  :root { --bg:#f5f0e1; --paper:#fffdf6; --card:#fffdf6; --soft:#f0ead6; --sand:#ebe2c8; --text:#0a2a4d; --ink:#0a2a4d; --muted:#66645a; --border:#e6ddc4; --hl:#ebe2c8; --hlink:#0a2a4d; --blue:#0b5cab; --accent-light:#f0ead6; --inc:#1f7350; --exp:#b0432b; --warn:#96560a; --warn-bg:#fbf0d3; --zh:'DM Sans','Noto Sans TC',system-ui,sans-serif; --serif:var(--zh); --num:var(--zh); --sh:none; --nav:96px; }
+  body { background-image:none; font-size:16px; } .num, .amt, .kv b, .total b, .day { font-variant-numeric:tabular-nums; }
+  .wrap { padding:22px 16px 28px; }
+  .head { background:none; transform:none; filter:none; padding:0; margin:0 2px 20px; display:flex; align-items:center; justify-content:space-between; min-height:52px; } .head .bubble, .head p { display:none; } .head h1 { font-weight:700; font-size:26px; letter-spacing:.02em; }
+  .round { width:52px; height:52px; border:0; border-radius:50%; background:var(--card); display:grid; place-items:center; flex:none; }
+  .card, .tile, .total, .choice, .key, .person, .sum3 div, .amount-box { border:0; box-shadow:none; border-radius:18px; } .card { padding:18px; } .tin { border-radius:12px; border-width:1px; background:#fff; }
+  .btn, .chip, .big-add, .crumb, .ck-btn { border:0; box-shadow:none; border-radius:999px; background:var(--sand); } .card .btn, .card .chip { background:var(--sand); } .cal-nav button, .add-head button, .dn-btn { border:0; box-shadow:none; border-radius:50%; background:var(--card); }
+  .big-add:active, .btn:active, .choice:active, .key:active, .chip:active, .person:active, .tile:active { transform:scale(.98); box-shadow:none; }
+  .big-add, .btn.pri { background:var(--ink) !important; color:#fffdf6; } .big-add { font-weight:600; font-size:1.05rem; padding:15px; } .btn { font-weight:600; } .big-add#o-new { background:var(--sand) !important; color:var(--ink); }
+  .btn.danger { box-shadow:none; background:none; border:1px solid var(--exp); } a.btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+  .chip.on { background:var(--ink) !important; color:#fffdf6; font-weight:600; } .chip.on-inc { background:var(--inc) !important; } .chip.on-exp { background:var(--exp) !important; }
+  .seg { background:var(--sand); border-radius:999px; padding:4px; gap:0; flex-wrap:nowrap; } .seg button, .seg .btn { flex:1; border:0; box-shadow:none; border-radius:999px; background:none; font-weight:500; color:var(--muted); min-height:44px; padding:6px 8px; } .seg button.on { background:var(--ink); color:#fffdf6; transform:none; box-shadow:none; }
+  .card h2, .step-title, .cal-nav .t, .sheet h3 { font-weight:700; } .card h2 { font-size:1.08rem; }
+  .tiles { gap:12px; } .tile { background:var(--card) !important; padding:16px; min-height:172px; display:flex; flex-direction:column; } .tile.miss { background:var(--card) !important; } .tile .nm { font-size:1.02rem; margin-bottom:auto; padding-bottom:10px; min-height:3.2em; } .tile .nm .dot { display:none; } .tile .pic { align-self:flex-end; width:78px; height:78px; margin-top:-6px; } .tile .missing { color:var(--muted); font-weight:500; font-size:.9rem; margin:0; } .tile .big { font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.2; margin-bottom:4px; } .kv { line-height:1.6; } .kv b { font-size:.92rem; font-weight:500; } .kv .exp { color:var(--text); }
+  .total { padding:14px 18px; } .total.cashl { background:var(--card); } .cashl b { color:var(--text); }
+  .tag, .badge, .sc, .wn { border:0; border-radius:999px; } .banner { border:0; border-radius:14px; }
+  .rec, .setting-row, .ck, .lgd, .lg-row, .ds-exp, .adv-d { border-bottom-style:solid; border-color:var(--border); } .ds-block + .ds-block { border-top:1px solid var(--border); } .ds-exp.other { background:var(--soft); border-radius:12px; } .ds-sub { background:var(--soft); border:0; border-radius:12px; } .done-card { background:var(--card); }
+  .day { border:0; border-radius:10px; background:var(--soft); } .day.today { border:2px solid var(--ink); } .day.sel { background:var(--sand); } .choice.light { background:var(--card); }
+  .switch, .switch::after { border-color:var(--ink); } .bar-track { border:0; border-radius:99px; background:var(--soft); } .bar-fill { border-radius:99px; }
+  .nav { left:50%; right:auto; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom)); width:min(430px,calc(100vw - 24px)); border:0; border-radius:999px; background:var(--sand); padding:6px; align-items:center; } .nav button { min-height:56px; padding:6px 2px; border-radius:999px; font-size:.75rem; gap:2px; color:var(--muted); } .nav .ic { font-size:0 !important; } .nav button.on { color:var(--ink); } .nav button.on:not(.center) { background:var(--card); } .nav button.on:not(.center) .ic { background:none; padding:0; }
+  .nav .center { flex:none; width:60px; height:60px; min-height:60px; background:var(--ink); color:#fffdf6; justify-content:center; margin:0 4px; } .nav .center .ic { all:unset; display:block; line-height:0; } .nav .center .tx { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  input[type=checkbox] { width:20px; height:20px; flex:none; accent-color:var(--ink); }
+  .sheet { border-top:0; border-radius:24px 24px 0 0; } .toast { box-shadow:none; border-radius:999px; }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="empty" style="padding-top:120px">載入中…</div></div>
 <nav class="nav hidden" id="nav">
-  <button data-go="home"><span class="ic">🏠</span>今天</button>
-  <button data-go="cal"><span class="ic">📅</span>月報</button>
-  <button data-go="add" class="center"><span class="ic">＋</span>記一筆</button>
-  <button data-go="order"><span class="ic">📦</span>叫貨</button>
-  <button data-go="hr" class="hidden" id="nav-hr"><span class="ic">👥</span>人事</button>
-  <button data-go="settings"><span class="ic">⚙️</span>設定</button>
+  <button data-go="home"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>今天</button>
+  <button data-go="cal"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>月報</button>
+  <button data-go="add" class="center"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx">記一筆</span></button>
+  <button data-go="order"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg></span>叫貨</button>
+  <button data-go="hr" class="hidden" id="nav-hr"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.6-5.6 6-5.6s6 2 6 5.6M16 5.2a3 3 0 0 1 0 5.8M18 14.8c1.9.8 3 2.500 3 5.200"/></svg></span><span id="nav-hr-t">人事</span></button>
 </nav>
 <div id="sheet-root"></div>
 <div id="add-root"></div>
@@ -330,7 +354,7 @@ function toast(msg) { let t = $('toast'); if (!t) { t = document.createElement('
 const S = {
   me: null, cfg: null, people: {},
   months: {},            // ym -> {id: rec}
-  watching: new Set(), payWatching: new Set(), emps: {}, staff: {}, payinfo: {}, srate: {}, leave: {}, settle: {}, pays: {}, shifts: {}, hrTab: 'sched', hrStore: '', hrView: 'week', hrWeek: '', hrYm: ymOf(todayKey()), hrOn: false,
+  watching: new Set(), payWatching: new Set(), emps: {}, staff: {}, payinfo: {}, srate: {}, leave: {}, settle: {}, pays: {}, shifts: {}, hrTab: 'pay', hrStore: '', setup: {}, hrYm: ymOf(todayKey()), hrOn: false,
   view: 'home',
   calYm: ymOf(todayKey()), calSel: todayKey(), calStore: '',
   repYm: ymOf(todayKey()),
@@ -369,7 +393,7 @@ onAuthStateChanged(auth, async user => {
     onValue(ref(db, 'lg_config'), snap => { if (snap.val()) { S.cfg = Object.assign({ stores:{}, inc:[], exp:[] }, snap.val()); softRender(); } });
     const ym = ymOf(todayKey()); watchMonth(ym); watchMonth(shiftYm(ym, -1));
     watchVendors(); watchOrders(ym); watchOrders(shiftYm(ym, -1));
-    $('nav-hr').classList.toggle('hidden', !canSched()); if (canSched()) { watchHr(); watchPays(ym); watchPays(shiftYm(ym, -1)); }
+    $('nav-hr').classList.toggle('hidden', !canSched()); $('nav-hr-t').textContent = canPay() ? '人事' : '排班'; if (canSched()) { watchHr(); watchPays(ym); watchPays(shiftYm(ym, -1)); }
     $('nav').classList.remove('hidden');
     go('home');
   } catch (e) { console.error(e); showFatal('讀取失敗，請確認網路後重新整理。'); }
@@ -471,22 +495,30 @@ function dayStats(day, recs) {
     return { ...s, has: mine.length > 0, inc: sum(inc), exp: sum(exp), am: sum(inc.filter(r => r.sh === '早')), pm: sum(inc.filter(r => r.sh === '晚')), bySh, shiftList:incShiftsOf(s.id), cash:mine.length ? cashLeft(s.id, day) : null };
   });
 }
+/* 自己畫的店家小圖：照店名挑一張 */
+const PIC = {
+  rice:'<path d="M22 46a28 20 0 0 1 56 0z" fill="#fff" stroke="#0a2a4d" stroke-width="3"/><path d="M34 38l18-7M44 43l18-7M57 44l10-4" stroke="#d98b3a" stroke-width="5"/><path d="M14 48h72a36 32 0 0 1-22 31H36A36 32 0 0 1 14 48z" fill="#0a2a4d"/><path d="M36 84h28" stroke="#0a2a4d" stroke-width="5"/>',
+  noodle:'<path d="M62 44L82 12M70 46L90 18" stroke="#c8662f" stroke-width="4"/><path d="M26 46c0-12 10-12 10 0s10 12 10 0 10-12 10 0" stroke="#e8b84a" stroke-width="5" fill="none"/><path d="M12 48h76a38 33 0 0 1-23 31H35A38 33 0 0 1 12 48z" fill="#b0432b"/><path d="M22 58h56" stroke="#fffdf6" stroke-width="3"/><path d="M36 84h28" stroke="#b0432b" stroke-width="5"/>',
+  chop:'<ellipse cx="50" cy="62" rx="40" ry="20" fill="#0a2a4d"/><ellipse cx="50" cy="58" rx="33" ry="14" fill="#fffdf6"/><path d="M28 54c2-16 18-22 32-16 10 4 14 12 8 18-8 8-42 10-40-2z" fill="#c98235"/><path d="M66 40l14-12" stroke="#f0e4c4" stroke-width="7"/><path d="M38 50l6-6M48 53l7-8" stroke="#8d4f1c" stroke-width="3"/>',
+  egg:'<path d="M20 40a30 22 0 0 1 60 0z" fill="#d98b3a"/><path d="M16 47q8 10 17 2t17 2 17-2 17-2" stroke="#4d8b57" stroke-width="7" fill="none"/><rect x="20" y="56" width="60" height="8" rx="4" fill="#e8b84a"/><path d="M20 68h60v4a9 9 0 0 1-9 9H29a9 9 0 0 1-9-9z" fill="#d98b3a"/><path d="M38 30h.1M50 26h.1M62 31h.1" stroke="#fffdf6" stroke-width="5"/>',
+  shop:'<path d="M20 44v38h60V44" fill="#fff" stroke="#0a2a4d" stroke-width="4"/><path d="M14 24h72l4 18a10 10 0 0 1-20 2 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20-2z" fill="#0a2a4d"/><rect x="42" y="56" width="17" height="26" fill="#e8b84a"/>' };
+const picOf = n => `<svg class="pic" viewBox="0 0 100 92" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIC[/排骨/.test(n) ? 'chop' : /麵/.test(n) ? 'noodle' : /飯/.test(n) ? 'rice' : /味登|早餐|漢堡/.test(n) ? 'egg' : 'shop']}</svg>`;
 function tilesHtml(stats, warnMissing) {
   return '<div class="tiles">' + stats.map(x => {
     let inner = `<div class="nm"><span class="dot" style="background:${esc(x.color)}"></span>${esc(x.name)}</div>`;
     if (x.has) {
-      inner += `<div class="kv"><span>收入</span><b class="inc">${fmt(x.inc)}</b></div>`;
+      inner += `<div class="muted" style="font-size:.8rem">收入</div><div class="big">${fmt(x.inc)}</div>`;
       if (x.shiftList.length > 1 && Object.keys(x.bySh).length) inner += `<div class="kv"><span>　${x.shiftList.map(esc).join('／')}</span><span class="num">${x.shiftList.map(k => brief(x.bySh[k] || 0)).join('／')}</span></div>`;
       inner += `<div class="kv"><span>支出</span><b class="exp">${fmt(x.exp)}</b></div>`;
-      if (x.cash != null) inner += `<div class="kv cashl"><span>💵 剩現金</span><b class="num">${fmt(x.cash)}</b></div>`;
-    } else inner += warnMissing ? '<div class="missing">還沒記</div>' : '<div class="muted" style="margin-top:8px">沒有紀錄</div>';
+      if (x.cash != null) inner += `<div class="kv cashl"><span>剩現金</span><b class="num">${fmt(x.cash)}</b></div>`;
+    } else inner += warnMissing ? picOf(x.name) + '<div class="missing">還沒記</div>' : '<div class="muted" style="margin-top:8px">沒有紀錄</div>';
     return `<button class="tile ${!x.has && warnMissing ? 'miss' : ''}" data-tile="${esc(x.id)}" style="${x.has || !warnMissing ? `background:${tint(x.color, 0.13)}` : ''}">${inner}</button>`;
   }).join('') + '</div>';
 }
 function totalHtml(stats) {
   const i = stats.reduce((a, x) => a + x.inc, 0), e = stats.reduce((a, x) => a + x.exp, 0);
   const cs = stats.filter(x => x.cash != null), c = cs.reduce((a, x) => a + x.cash, 0);
-  return `<div class="total"><span>合計（收入 − 支出）</span><b class="${i - e < 0 ? 'exp' : 'inc'}">${sign(i - e)}</b></div><div class="muted" style="text-align:center;margin-top:6px">收入 ${fmt(i)}　支出 ${fmt(e)}</div>${cs.length ? `<div class="total cashl" style="margin-top:8px"><span>💵 剩下的現金${cs.length < stats.length ? `<small class="muted">（${cs.map(x => esc(x.name.slice(0, 3))).join('、')}）</small>` : ''}</span><b class="num">${fmt(c)}</b></div>` : ''}`;
+  return `<div class="total"><span>合計（收入 − 支出）</span><b class="${i - e < 0 ? 'exp' : 'inc'}">${sign(i - e)}</b></div><div class="muted" style="text-align:center;margin-top:6px">收入 ${fmt(i)}　支出 ${fmt(e)}</div>${cs.length ? `<div class="total cashl" style="margin-top:8px"><span>剩下的現金${cs.length < stats.length ? `<small class="muted">（${cs.map(x => esc(x.name.slice(0, 3))).join('、')}）</small>` : ''}</span><b class="num">${fmt(c)}</b></div>` : ''}`;
 }
 /* 人事同步過來的支出：看得到薪水的人顯示「誰・幾月薪水」，其他人只看到「人事」 */
 function payOfRec(r) {
@@ -515,13 +547,11 @@ function bindRecClicks(root) { root.querySelectorAll('[data-rec]').forEach(el =>
 function renderHome() {
   const t = todayKey(), recs = recsOn(t), stats = dayStats(t, recs);
   const yest = addDays(t, -1), yRecs = recsOn(yest), yMissing = dayStats(yest, yRecs).filter(x => !x.has && !isClosed(x.id, yest)).map(x => x.name);
-  $('app').innerHTML = `<div class="head"><div class="bubble"><span>TODAY</span><span>${esc(md(t))}</span></div><h1>今天的帳</h1><p>${esc(S.me.name)}，辛苦了　<button class="link" id="h-switch" style="min-height:0;padding:0 4px;font-size:.9rem">換人 ⇄</button></p></div>
-    <button class="big-add" id="h-add">＋ 記一筆帳</button>
-    <div class="card"><h2>今天各店 <small>點店可以看明細、修改</small></h2>${tilesHtml(stats, true)}${totalHtml(stats)}</div>
-    ${yMissing.length && yMissing.length < storesSorted().length ? `<div class="card" style="background:var(--warn-bg);border:1.5px dashed var(--ink)"><h2>昨天還沒記：${esc(yMissing.join('、'))}</h2><button class="btn" style="width:100%" id="h-yest">補記昨天</button></div>` : ''}`;
-  $('h-add').onclick = () => openAdd();
+  $('app').innerHTML = `<div class="head"><div class="bubble"><span>TODAY</span><span>${esc(md(t))}</span></div><h1>今天的帳</h1><button class="round" id="h-set" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.400"/><circle cx="8" cy="16" r="2.400"/></svg></button></div>
+    ${tilesHtml(stats, true)}${totalHtml(stats)}
+    ${yMissing.length && yMissing.length < storesSorted().length ? `<div class="card" style="margin-top:14px"><h2>昨天還沒記：${esc(yMissing.join('、'))}</h2><button class="btn" style="width:100%" id="h-yest">補記昨天</button></div>` : ''}`;
   if ($('h-yest')) $('h-yest').onclick = () => openAdd({ date:yest });
-  $('h-switch').onclick = doLogout;
+  $('h-set').onclick = () => go('settings');
   $('app').querySelectorAll('[data-tile]').forEach(b => b.onclick = () => openAdd({ store:b.dataset.tile }));
 }
 /* 點店家方塊：這間店這一天的明細，點一筆再修改 */
@@ -719,7 +749,7 @@ function renderSavedSheet() {
   const { sid, d } = S.add.saved, s = storeOf(sid), recs = recsOn(d).filter(r => r.s === sid || r.pb === sid);
   const inc = recs.filter(r => r.t === '收入' && r.s === sid).reduce((x, r) => x + r.a, 0), paid = recs.filter(r => r.t === '支出' && (r.pb ? r.pb === sid : r.s === sid)).reduce((x, r) => x + r.a, 0);
   $('add-body').innerHTML = `<div class="card done-box"><div class="big">✅</div><div style="font-size:1.1rem">${esc(s.name)} ${d === todayKey() ? '今天' : esc(md(d))} 存好了</div>
-    <div class="kv" style="margin-top:10px"><span>收入</span><b class="inc num">${fmt(inc)}</b></div><div class="kv"><span>支出</span><b class="exp num">${fmt(paid)}</b></div>${cashLeft(sid, d) != null ? `<div class="kv cashl"><span>💵 剩下的現金</span><b class="num">${fmt(cashLeft(sid, d))}</b></div>` : ''}</div>
+    <div class="kv" style="margin-top:10px"><span>收入</span><b class="inc num">${fmt(inc)}</b></div><div class="kv"><span>支出</span><b class="exp num">${fmt(paid)}</b></div>${cashLeft(sid, d) != null ? `<div class="kv cashl"><span>剩下的現金</span><b class="num">${fmt(cashLeft(sid, d))}</b></div>` : ''}</div>
     <button class="btn" style="width:100%;margin-bottom:8px" id="s-again">✏️ 回去再改這張</button>
     <div class="row"><button class="btn" id="s-next">記另一家</button><button class="btn pri" id="s-home">好了，關掉</button></div>`;
   $('s-next').onclick = () => openAdd({ date:d, backDay:S.add.backDay });
@@ -1119,6 +1149,7 @@ function mergeEmps() { const out = {}; Object.entries(S.staff || {}).forEach(([i
 function watchHr() {
   if (S.hrOn) return; S.hrOn = true;
   onValue(ref(db, 'lg_sched/staff'), snap => { S.staff = snap.val() || {}; mergeEmps(); softRender(); }, () => {});
+  onValue(ref(db, 'lg_sched/setup'), snap => { S.setup = snap.val() || {}; softRender(); }, () => {});
   if (canPay()) { onValue(ref(db, 'lg_payroll/emps'), snap => { S.payinfo = snap.val() || {}; mergeEmps(); softRender(); }, () => {}); migrateLegacy(); }
 }
 /* 舊版（排班和薪水放在一起）的資料，搬到新的位置：員工基本資料 → lg_sched/staff，班表 → lg_sched/shifts */
@@ -1200,14 +1231,12 @@ const monthEnd = ym => `${ym}-${pad(new Date(Number(ym.slice(0, 4)), Number(ym.s
 
 function renderHr() {
   if (!canSched()) return go('home');
-  if (S.hrTab === 'pay' && !canPay()) S.hrTab = 'sched';
-  if (S.hrStore && myStoreIds() && !myStoreIds().includes(S.hrStore)) S.hrStore = '';
-  if (!S.hrStore || !schedStores().some(x => x.id === S.hrStore)) { let last = ''; try { last = localStorage.getItem('lg_hrStore') || ''; } catch (e) {} S.hrStore = schedStores().some(x => x.id === last) ? last : (schedStores()[0]?.id || ''); }
-  const ym = S.hrYm, curYm = ymOf(todayKey()), tab = S.hrTab || 'sched'; watchPays(ym); loadMonth(ym);
+  if (!canPay()) { location.href = 'schedule.html'; return; }
+  if (S.hrTab !== 'emp') S.hrTab = 'pay';
+  const ym = S.hrYm, curYm = ymOf(todayKey()), tab = S.hrTab; watchPays(ym); loadMonth(ym);
   const [y, m] = ym.split('-').map(Number);
   let body = '';
-  if (tab === 'sched') body = schedTabHtml(ym);
-  else if (tab === 'pay') body = payTabHtml(ym);
+  if (tab === 'pay') body = payTabHtml(ym);
   else body = (() => { const es = S.empStore && schedStores().some(x => x.id === S.empStore) ? S.empStore : '';
     const list = empsSorted(true).filter(e => (!myStoreIds() || (e.stores || []).some(id => myStoreIds().includes(id))) && (!es || (e.stores || []).includes(es))).sort((a, b) => (a.active === false) - (b.active === false));
     return `<button class="big-add" id="hr-newemp">＋ 新增員工${es ? `（${esc(storeOf(es).name)}）` : ''}</button>
@@ -1216,41 +1245,29 @@ function renderHr() {
       ${list.map(e => `<div class="rec" data-editemp="${esc(e.id)}"><div class="mid"><div class="t1">${esc(e.name)}${e.active === false ? ' <span class="badge">已離職</span>' : ''}</div><div class="t2">${esc(e.shift || '早晚都可以')}・${esc((e.stores || []).map(id => storeOf(id).name).join('、'))}${canPay() ? `・${esc(e.type || '還沒設薪水')} ${e.rate ? fmt(e.rate) : ''}${e.bonus ? `・全勤 ${fmt(e.bonus)}` : ''}` : ''}</div></div><span class="chev">›</span></div>`).join('') || '<div class="empty">還沒有員工</div>'}
 </div>`; })();
   $('app').innerHTML = `<div class="head"><div class="bubble"><span>STAFF</span><span>${canPay() ? '薪水只有你看得到' : '排班'}</span></div><h1>人事</h1></div>
-    <div class="seg"><button class="${tab === 'sched' ? 'on' : ''}" data-hrtab="sched">📅 排班</button>${canPay() ? `<button class="${tab === 'pay' ? 'on' : ''}" data-hrtab="pay">💰 薪水</button>` : ''}<button class="${tab === 'emp' ? 'on' : ''}" data-hrtab="emp">👥 員工</button></div>
-    ${tab !== 'emp' && !(tab === 'sched' && S.hrStore && S.hrView !== 'month') ? `<div class="cal-nav"><button id="hr-prev">‹</button><span class="t">${y} 年 ${m} 月</span><button id="hr-next" ${ym >= shiftYm(curYm, 2) ? 'disabled' : ''}>›</button></div>` : ''}
+    <div class="seg"><button class="${tab === 'pay' ? 'on' : ''}" data-hrtab="pay">薪水</button><button class="${tab === 'emp' ? 'on' : ''}" data-hrtab="emp">員工</button><a class="btn" href="schedule.html">排班表 ›</a></div>
+    ${tab !== 'emp' ? `<div class="cal-nav"><button id="hr-prev">‹</button><span class="t">${y} 年 ${m} 月</span><button id="hr-next" ${ym >= shiftYm(curYm, 2) ? 'disabled' : ''}>›</button></div>` : ''}
     ${body}`;
   $('app').querySelectorAll('[data-hrtab]').forEach(b => b.onclick = () => { S.hrTab = b.dataset.hrtab; render(); });
-  if ($('hr-prev')) $('hr-prev').onclick = () => { S.hrYm = shiftYm(ym, -1); S.hrWeek = ''; render(); };
-  if ($('hr-next')) $('hr-next').onclick = () => { if (ym < shiftYm(curYm, 2)) { S.hrYm = shiftYm(ym, 1); S.hrWeek = ''; render(); } };
+  if ($('hr-prev')) $('hr-prev').onclick = () => { S.hrYm = shiftYm(ym, -1); render(); };
+  if ($('hr-next')) $('hr-next').onclick = () => { if (ym < shiftYm(curYm, 2)) { S.hrYm = shiftYm(ym, 1); render(); } };
   if ($('hr-newemp')) $('hr-newemp').onclick = () => openEmp(null, S.empStore);
   $('app').querySelectorAll('[data-es]').forEach(b => b.onclick = () => { S.empStore = b.dataset.es; render(); });
   $('app').querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { S.payStore = b.dataset.ps; render(); });
   $('app').querySelectorAll('[data-editemp]').forEach(el => el.onclick = () => openEmp(el.dataset.editemp));
   $('app').querySelectorAll('[data-emp]').forEach(el => el.onclick = () => openEmpMonth(el.dataset.emp, ym));
-  $('app').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { S.hrStore = b.dataset.hs; try { localStorage.setItem('lg_hrStore', S.hrStore); } catch (e) {} render(); });
-  $('app').querySelectorAll('[data-sday]').forEach(b => b.onclick = () => openSchedDay(b.dataset.sday));
-  if ($('hr-sadd')) $('hr-sadd').onclick = () => empsSorted(false).length ? openSchedAdd({}) : (toast('請先新增員工'), S.hrTab = 'emp', render());
-  if ($('hr-copy')) $('hr-copy').onclick = () => copyLastWeeks(ym);
-  $('app').querySelectorAll('[data-hv]').forEach(b => b.onclick = () => { const v = b.dataset.hv;
-    if (v === 'month' && S.hrView !== 'month') S.hrYm = ymOf(addDays(curWeek(), 3));
-    if (v === 'week' && S.hrView === 'month') S.hrWeek = '';
-    S.hrView = v; render(); });
-  /* 一週跨兩個月時，以週四所在的月份為準（11/30–12/6 算 12 月） */
-  if ($('wk-prev')) $('wk-prev').onclick = () => { S.hrWeek = addDays(curWeek(), -7); S.hrYm = ymOf(addDays(S.hrWeek, 3)); render(); };
-  if ($('wk-next')) $('wk-next').onclick = () => { S.hrWeek = addDays(curWeek(), 7); S.hrYm = ymOf(addDays(S.hrWeek, 3)); render(); };
-  if ($('wk-today')) $('wk-today').onclick = () => { S.hrWeek = ''; S.hrYm = ymOf(todayKey()); render(); };
-  if ($('wk-img')) $('wk-img').onclick = () => shareWeek(S.hrStore, 'img');
-  if ($('wk-txt')) $('wk-txt').onclick = () => shareWeek(S.hrStore, 'text');
-  $('app').querySelectorAll('[data-wsh]').forEach(el => el.onclick = ev => { ev.stopPropagation(); const [wym, id] = el.dataset.wsh.split('|'); openShiftEdit(wym, id, () => closeSheet()); });
-  $('app').querySelectorAll('[data-wcell]').forEach(el => el.onclick = () => { const [d, sh, role] = el.dataset.wcell.split('|'); openSchedAdd({ d, s:S.hrStore, sh, role }); });
   if ($('hr-other')) $('hr-other').onclick = () => empsSorted(false).length ? openPay({}) : toast('請先新增員工');
 }
 
 /* ---- 排班月曆 ---- */
 const splitL = v => (Array.isArray(v) ? v : String(v || '').split(/[,，、\s]+/)).map(x => String(x).trim()).filter(Boolean);
 /* 每間店自己的排班方式：時段（早班、晚班…）和崗位（內場、外場…），都可以空著＝不分 */
-const slotsOf = sid => { const s = storeOf(sid); return s.slots === undefined ? ['早班', '晚班'] : splitL(s.slots); };
-const rolesOf = sid => splitL(storeOf(sid).roles);
+/* 時段在 schedule.html 設定（lg_sched/setup），還沒設定的店用舊的 */
+const newSlots = sid => { const c = (S.setup[sid] || {}).slots; return c ? Object.entries(c).map(([id, s]) => ({ ...s, id, nm:s.n || `${s.a}–${s.b}` })).sort((a, b) => String(a.a).localeCompare(String(b.a))) : null; };
+const slotDef = (sid, sh, role) => (newSlots(sid) || []).find(s => s.nm === sh && (s.role || '') === (role || ''));
+const slotInfo = (sid, sh, role) => { const d = slotDef(sid, sh, role); return d ? { sl:d.id, a:d.a, b:d.b } : {}; };
+const slotsOf = sid => { const n = newSlots(sid); if (n) return [...new Set(n.map(x => x.nm))]; const s = storeOf(sid); return s.slots === undefined ? ['早班', '晚班'] : splitL(s.slots); };
+const rolesOf = sid => { const n = newSlots(sid); return n ? [...new Set(n.map(x => x.role).filter(Boolean))] : splitL(storeOf(sid).roles); };
 /* 公休日：存成「星期幾」的數字字串，例如 '1' 或 '0,6'（0＝週日） */
 const closedOf = sid => String(storeOf(sid).closed ?? '').split(',').filter(x => x !== '').map(Number);
 const isClosed = (sid, d) => closedOf(sid).includes(new Date(d + 'T12:00:00').getDay());
@@ -1265,154 +1282,6 @@ const colorOf = x => { const ks = colorKeyList(x.s), k = rolesOf(x.s).length ? x
 const labTag = x => grpLabel(x) ? `<span class="tag" style="background:${colorOf(x)}">${esc(grpLabel(x))}</span>` : '';
 const canShift = (e, slot) => !e.shift || e.shift === '都可以' || !slot || e.shift === slot || !['早班', '晚班'].includes(slot);
 
-const mondayOf = k => addDays(k, -((new Date(k + 'T12:00:00').getDay() + 6) % 7));
-const curWeek = () => S.hrWeek || mondayOf(S.hrYm === ymOf(todayKey()) ? todayKey() : `${S.hrYm}-01`);
-/* 週班表：像紙本班表，一列一個「時段・崗位」，一欄一天 */
-/* 把一週班表傳到 LINE 群組：複製文字，或存成圖片（手機上可以直接分享到 LINE） */
-function weekData(st) {
-  const mon = curWeek(), days = [...Array(7)].map((_, i) => addDays(mon, i));
-  const all = days.flatMap(d => shiftsOf(ymOf(d)).filter(x => x.d === d && x.s === st && x.hrs > 0));
-  const sl = slotsOf(st).length ? slotsOf(st) : [''], rl = rolesOf(st).length ? rolesOf(st) : [''];
-  const groups = []; sl.forEach(a => rl.forEach(b => groups.push([a, b])));
-  all.forEach(x => { if (!groups.some(([a, b]) => a === slotOf(x) && b === (x.role || ''))) groups.push([slotOf(x), x.role || '']); });
-  const cell = (d, a, b) => all.filter(x => x.d === d && slotOf(x) === a && (x.role || '') === b).map(x => x.en + (x.hrs !== (empOf(x.e)?.dh || x.hrs) ? `(${x.hrs}h)` : ''));
-  return { mon, days, groups, cell };
-}
-function weekText(st) {
-  const { days, groups, cell } = weekData(st), L = [`📅 ${storeOf(st).name} 班表 ${md(days[0])}～${md(days[6])}`];
-  days.forEach(d => {
-    if (isClosed(st, d) && groups.every(([a, b]) => !cell(d, a, b).length)) { L.push('', `【${md(d)}】公休`); return; }
-    L.push('', `【${md(d)}】`); let any = false;
-    groups.forEach(([a, b]) => { const names = cell(d, a, b); if (names.length) { any = true; L.push(`${[a, b].filter(Boolean).join('') || '上班'}：${names.join('、')}`); } });
-    if (!any) L.push('（還沒排）');
-  });
-  L.push('', '有問題請跟店長說，謝謝 🙏');
-  return L.join('\n');
-}
-async function weekImage(st) {
-  const { days, groups, cell } = weekData(st), s = storeOf(st);
-  const cw = 150, lw = 120, hh = 70, th = 80, pad = 24, lineH = 34;
-  const rowH = groups.map(([a, b]) => Math.max(80, 16 + lineH * Math.max(1, ...days.map(d => cell(d, a, b).length))));
-  const W = pad * 2 + lw + cw * 7, H = pad * 2 + th + hh + rowH.reduce((x, y) => x + y, 0);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const F = w => `${w} 26px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
-  g.fillStyle = '#fff4f7'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#3d2f35'; g.font = F('900').replace('26px', '38px'); g.fillText(`${s.name}　${md(days[0])}～${md(days[6])} 班表`, pad, pad + 44);
-  let y = pad + th; const x0 = pad + lw;
-  g.font = F('700'); g.textAlign = 'center';
-  days.forEach((d, i) => { g.fillStyle = isClosed(st, d) ? '#eadde2' : '#fbeef2'; g.fillRect(x0 + i * cw, y, cw, hh); g.fillStyle = '#3d2f35'; g.fillText('週' + WD[new Date(d + 'T12:00:00').getDay()], x0 + i * cw + cw / 2, y + 30); g.font = F('400').replace('26px', '20px'); g.fillStyle = '#8f7a83'; g.fillText(`${Number(d.slice(5, 7))}/${Number(d.slice(8))}`, x0 + i * cw + cw / 2, y + 58); g.font = F('700'); });
-  y += hh;
-  groups.forEach(([a, b], gi) => {
-    const h = rowH[gi]; g.fillStyle = colorOf({ s:st, sh:a, role:b }); g.fillRect(pad, y, lw, h); g.fillStyle = '#3d2f35'; g.font = F('700');
-    const lab = [a, b].filter(Boolean); (lab.length ? lab : ['上班']).forEach((t, k) => g.fillText(t, pad + lw / 2, y + h / 2 + (k - (lab.length - 1) / 2) * 32 + 9));
-    days.forEach((d, i) => { const names = cell(d, a, b), cx = x0 + i * cw;
-      if (isClosed(st, d) && !names.length) { g.fillStyle = '#f3e6ea'; g.fillRect(cx, y, cw, h); g.fillStyle = '#b9a6ad'; g.font = F('400'); g.fillText('休', cx + cw / 2, y + h / 2 + 9); return; }
-      g.font = F('700'); g.fillStyle = '#3d2f35'; names.forEach((n, k) => g.fillText(n.length > 6 ? n.slice(0, 6) : n, cx + cw / 2, y + 40 + k * lineH)); });
-    y += h;
-  });
-  g.strokeStyle = '#d9b8c4'; g.lineWidth = 2; let yy = pad + th;
-  [hh, ...rowH].forEach(h => { g.strokeRect(pad, yy, lw + cw * 7, h); yy += h; });
-  for (let i = 0; i <= 7; i++) g.strokeRect(x0 + i * cw, pad + th, 0, H - pad * 2 - th);
-  const b64 = cv.toDataURL('image/png').split(',')[1], bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return new Blob([arr], { type:'image/png' });
-}
-async function shareWeek(st, kind) {
-  if (kind === 'text') { const t = weekText(st); const ok = await Promise.race([copyText(t), new Promise(r => setTimeout(() => r(false), 1500))]); return toast(ok ? '✅ 已複製，去 LINE 群組貼上' : '複製失敗，請再試一次'); }
-  const blob = await weekImage(st), name = `${storeOf(st).name}_班表_${curWeek()}.png`, file = new File([blob], name, { type:'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`${storeOf(st).name} 班表` }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); toast('已存成圖片，到 LINE 群組傳這張圖');
-}
-
-function weekTableHtml(st) {
-  const mon = curWeek(), days = [...Array(7)].map((_, i) => addDays(mon, i)), t = todayKey();
-  [...new Set(days.map(ymOf))].forEach(watchPays);
-  const all = days.flatMap(d => shiftsOf(ymOf(d)).filter(x => x.d === d && x.s === st).map(x => ({ ...x, ym:ymOf(d) })));
-  const sl = slotsOf(st).length ? slotsOf(st) : [''], rl = rolesOf(st).length ? rolesOf(st) : [''];
-  const groups = []; sl.forEach(a => rl.forEach(b => groups.push([a, b])));
-  const known = new Set(groups.map(([a, b]) => a + '|' + b));
-  all.forEach(x => { const k = slotOf(x) + '|' + (x.role || ''); if (!known.has(k)) { known.add(k); groups.push([slotOf(x), x.role || '']); } });
-  const head = `<tr><th></th>${days.map(d => `<th class="${d === t ? 'tdy' : ''}">${WD[new Date(d + 'T12:00:00').getDay()]}<br><span>${Number(d.slice(5, 7))}/${Number(d.slice(8))}</span></th>`).join('')}</tr>`;
-  const rows = groups.map(([a, b]) => `<tr><th class="rl" style="background:${colorOf({ s:st, sh:a, role:b })}">${esc(a || '')}${a && b ? '<br>' : ''}${esc(b || '')}${!a && !b ? '上班' : ''}${(slotsOf(st).length && !a) || (rolesOf(st).length && !b) ? '<br><small>未分</small>' : ''}</th>${days.map(d => {
-      const xs = all.filter(x => x.d === d && slotOf(x) === a && (x.role || '') === b);
-      if (isClosed(st, d) && !xs.length) return `<td class="closed">休</td>`;
-      return `<td data-wcell="${d}|${esc(a)}|${esc(b)}" class="${d === t ? 'tdy' : ''}">${xs.map(x => `<span class="wn ${x.hrs > 0 ? '' : 'off'}" data-wsh="${x.ym}|${esc(x.id)}">${esc(String(x.en).slice(0, 3))}${x.hrs > 0 && x.hrs !== (empOf(x.e)?.dh || x.hrs) ? `<i>${x.hrs}h</i>` : ''}</span>`).join('') || '<span class="wplus">＋</span>'}</td>`; }).join('')}</tr>`).join('');
-  const cnt = days.map(d => all.filter(x => x.d === d && x.hrs > 0).length);
-  const cost = all.reduce((a, x) => a + (empOf(x.e)?.type === '時薪' ? x.hrs * x.r : 0), 0);
-  return `<div class="cal-nav"><button id="wk-prev">‹</button><span class="t" style="font-size:1.05rem">${esc(md(mon))} – ${esc(md(days[6]))}</span><button id="wk-next">›</button></div>
-    ${mon !== mondayOf(t) ? '<div style="text-align:center;margin:-6px 0 10px"><button class="link" id="wk-today">回到這週</button></div>' : ''}
-    <div class="card" style="padding:6px;overflow-x:auto"><table class="wt"><thead>${head}</thead><tbody>${rows}<tr class="cnt"><th>人數</th>${cnt.map(c => `<td>${c || ''}</td>`).join('')}</tr></tbody></table></div>
-    <div class="row" style="margin-bottom:10px"><button class="btn" id="wk-img">🖼️ 存成圖片傳群組</button><button class="btn" id="wk-txt">📋 複製文字</button></div>
-    <div class="muted" style="text-align:center;line-height:1.7">點空格就能把人排進那一格；點名字可以改時數、請假、換班。<br>時數跟平常不一樣的會標在名字旁邊。${canPay() ? `這週時薪合計約 ${fmt(Math.round(cost))} 元。` : ''}</div>`;
-}
-function schedTabHtml(ym) {
-  const [y, m] = ym.split('-').map(Number), t = todayKey(), st = S.hrStore || '';
-  const view = st && S.hrView !== 'month' ? 'week' : 'month';
-  const storeChips = `<div class="chips" style="margin-bottom:10px">${schedStores().map(s => `<button class="chip ${st === s.id ? 'on' : ''}" data-hs="${esc(s.id)}"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span>${esc(s.name)}</button>`).join('')}</div>`;
-  const how = st ? [slotsOf(st).length ? `時段：${slotsOf(st).join('、')}` : '不分時段', rolesOf(st).length ? `崗位：${rolesOf(st).join('、')}` : '不分崗位'].join('　') : '';
-  const viewSeg = st ? `<div class="seg" style="margin-bottom:10px"><button class="${view === 'week' ? 'on' : ''}" data-hv="week">週班表</button><button class="${view === 'month' ? 'on' : ''}" data-hv="month">月曆</button></div>` : '';
-  if (view === 'week') return `${storeChips}<div class="muted" style="margin:-4px 0 10px">${esc(how)}${S.me.role === 'admin' ? '（在「設定 → 店家」改）' : ''}</div>${viewSeg}<button class="big-add" id="hr-sadd">＋ 排班</button>${weekTableHtml(st)}`;
-  const list = shiftsOf(ym).filter(x => st ? x.s === st : (!myStoreIds() || myStoreIds().includes(x.s)));
-  const order = x => { return (storeOf(x.s).order || 0) * 100 + slotsOf(x.s).indexOf(slotOf(x)) * 10 + rolesOf(x.s).indexOf(x.role); };
-  const byDay = {}; list.forEach(x => (byDay[x.d] = byDay[x.d] || []).push(x));
-  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
-  let grid = ''; for (let i = 0; i < first; i++) grid += '<div class="day blank"></div>';
-  for (let d = 1; d <= days; d++) {
-    const k = `${ym}-${pad(d)}`, rs = (byDay[k] || []).sort((a, b) => order(a) - order(b) || String(a.en).localeCompare(String(b.en)));
-    const pre = x => st && slotsOf(st).length > 1 && rolesOf(st).length ? (slotOf(x) || '？').slice(0, 1) : '';
-    const chips = rs.slice(0, 5).map(x => `<span class="sc ${x.hrs > 0 ? '' : 'off'}" style="background:${x.hrs > 0 ? (st ? colorOf(x) : tint(storeOf(x.s).color, 0.28)) : ''}">${esc(pre(x))}${esc(String(x.en).slice(0, 2))}</span>`).join('');
-    grid += `<button class="day sday ${k === t ? 'today' : ''}" data-sday="${k}" ${isClosed(st, k) ? 'style="background:#f3e6ea"' : ''}><span class="d">${d}</span>${isClosed(st, k) && !rs.length ? '<span class="a" style="color:var(--muted)">休</span>' : ''}${chips}${rs.length > 5 ? `<span class="a">+${rs.length - 5}</span>` : ''}</button>`;
-  }
-  const legend = st ? colorKeyList(st).map((k, i) => `<span><span class="sc" style="background:${PAL[i % PAL.length]}">${esc(k.slice(0, 2))}</span> ${esc(k)}</span>`).join('')
-    : schedStores().map(s => `<span><span class="sc" style="background:${tint(s.color, 0.28)}">　</span> ${esc(s.name)}</span>`).join('');
-  const tot = list.filter(x => x.hrs > 0), hrs = tot.reduce((a, x) => a + Number(x.hrs || 0), 0);
-  return `${storeChips}
-    ${st ? `<div class="muted" style="margin:-4px 0 10px">${esc(how)}${S.me.role === 'admin' ? '（在「設定 → 店家」改）' : ''}</div>${viewSeg}` : ''}
-    <button class="big-add" id="hr-sadd">＋ 排班</button>
-    <div class="card" style="padding:10px"><div class="wk">${[...WD].map(w => `<span>${w}</span>`).join('')}</div><div class="grid">${grid}</div>
-      <div class="muted" style="display:flex;gap:10px 14px;justify-content:center;margin-top:10px;flex-wrap:wrap">${legend}<span><span class="sc off">假</span> 請假</span></div></div>
-    <div class="muted" style="text-align:center;line-height:1.7">這個月${st ? '這間店' : ''}排了 ${tot.length} 個班、共 ${hrsTxt(hrs)}。${slotsOf(st).length > 1 && rolesOf(st).length ? '名字前面的字是時段（早／晚），顏色是崗位。' : ''}點日期可以看當天誰上班、改時數或請假。<br>${list.length ? '' : '<button class="btn" id="hr-copy" style="margin-top:8px">複製上個月最後一週，排滿這個月</button>'}</div>`;
-}
-/* 上個月最後一週照抄到整個月（同一個星期幾） */
-async function copyLastWeeks(ym) {
-  const prev = shiftYm(ym, -1); watchPays(prev);
-  const st = S.hrStore || '', pe = monthEnd(prev), from = addDays(pe, -6), src = shiftsOf(prev).filter(x => x.d >= from && x.hrs > 0 && (st ? x.s === st : (!myStoreIds() || myStoreIds().includes(x.s))) && empOf(x.e)?.active !== false);
-  if (!src.length) return toast('上個月最後一週沒有排班，請用「＋ 排班」');
-  const wdOf = d => new Date(d + 'T12:00:00').getDay(), byWd = {}; src.forEach(x => (byWd[wdOf(x.d)] = byWd[wdOf(x.d)] || []).push(x));
-  const upd = {}, ts = Date.now(); let n = 0;
-  for (let d = `${ym}-01`; d <= monthEnd(ym); d = addDays(d, 1)) (byWd[wdOf(d)] || []).forEach(x => { const e = empOf(x.e);
-    upd[`lg_sched/shifts/${ym}/p${rid()}${n}`] = { d, s:x.s, e:x.e, en:e?.name || x.en, sh:slotOf(x), role:x.role || '', hrs:x.hrs, n:'', plan:true, by:S.me.name, ts:ts + n }; n++; });
-  if (!confirm(`照上個月最後一週，排 ${n} 個班到 ${ymTxt(ym)}？`)) return;
-  try { await update(ref(db), upd); toast(`✅ 排好了 ${n} 個班`); } catch (e) { alert('排班失敗：' + (e.code || e.message)); }
-}
-/* 點某一天：照「店 → 時段・崗位」分組 */
-function openSchedDay(day) {
-  const ym = ymOf(day), st = S.hrStore || '';
-  const list = shiftsOf(ym).filter(x => x.d === day && (st ? x.s === st : (!myStoreIds() || myStoreIds().includes(x.s))));
-  const stores = st ? [{ ...storeOf(st), id:st }] : schedStores();
-  const row = x => { const e = empOf(x.e), wage = !canPay() ? '' : e?.type === '時薪' ? fmt(Math.round(x.hrs * x.r)) : e?.type === '月薪' ? '月薪' : '';
-    return `<div class="rec" data-ush="${esc(x.id)}"><span class="bar" style="background:${colorOf(x)}"></span><div class="mid"><div class="t1">${esc(x.en)}${x.hrs > 0 ? '' : ' <span class="tag" style="background:#fde1da">請假</span>'}</div><div class="t2">${x.hrs > 0 ? hrsTxt(Number(x.hrs)) : '0 小時'}${x.n ? '・' + esc(x.n) : ''}</div></div><span class="amt" style="font-size:.95rem">${wage}</span><span class="chev">›</span></div>`; };
-  const blocks = stores.map(s => {
-    const sl = slotsOf(s.id).length ? slotsOf(s.id) : [''], rl = rolesOf(s.id).length ? rolesOf(s.id) : [''];
-    const mine = list.filter(x => x.s === s.id);
-    if (!st && !mine.length) return '';
-    const groups = []; sl.forEach(a => rl.forEach(b => groups.push([a, b])));
-    const known = new Set(groups.map(([a, b]) => a + '|' + b));
-    mine.forEach(x => { const k = slotOf(x) + '|' + (x.role || ''); if (!known.has(k)) { known.add(k); groups.push([slotOf(x), x.role || '']); } });
-    return `<div class="label" style="margin-top:14px"><span class="dot" style="background:${esc(s.color)};margin-top:0"></span> ${esc(s.name)}</div>` + groups.map(([a, b]) => {
-      const g = mine.filter(x => slotOf(x) === a && (x.role || '') === b), lab = [a, b].filter(Boolean).join('・') || '上班';
-      return `<div class="card" style="margin-bottom:8px;padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="tag" style="background:${colorOf({ s:s.id, sh:a, role:b })}">${esc(lab)}</span><button class="btn" style="padding:4px 12px;min-height:34px;font-size:.85rem" data-qadd="${esc(s.id)}|${esc(a)}|${esc(b)}">＋ 排</button></div>${g.map(row).join('') || '<div class="muted" style="padding:4px 0">還沒排</div>'}</div>`;
-    }).join('');
-  }).join('');
-  const cost = list.reduce((a, x) => a + (empOf(x.e)?.type === '時薪' ? x.hrs * x.r : 0), 0);
-  $('sheet-root').innerHTML = `<div class="sheet-bg" id="q-bg"></div><div class="sheet"><h3>${esc(md(day))} 班表</h3>
-    <div class="muted">點人可以改時數、請假${canPay() ? `；時薪的人這天合計 ${fmt(Math.round(cost))} 元` : ''}</div>
-    ${blocks || '<div class="empty">這天還沒有人排班</div>'}
-    <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="btn" id="q-close">關閉</button><button class="btn pri" id="q-add">＋ 排班</button></div></div>`;
-  $('q-bg').onclick = closeSheet; $('q-close').onclick = closeSheet;
-  $('q-add').onclick = () => openSchedAdd({ d:day, s:st, back:() => openSchedDay(day) });
-  $('sheet-root').querySelectorAll('[data-qadd]').forEach(b => b.onclick = () => { const [s, sh, role] = b.dataset.qadd.split('|'); openSchedAdd({ d:day, s, sh, role, back:() => openSchedDay(day) }); });
-  $('sheet-root').querySelectorAll('[data-ush]').forEach(el => el.onclick = () => openShiftEdit(ym, el.dataset.ush, () => openSchedDay(day)));
-}
 const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const isClosedWd = (sid, w) => !!sid && closedOf(sid).includes(w);
 /* 要排的日子：只有這天，或「每週固定幾天」排到月底／排幾週（公休日跳過） */
@@ -1443,6 +1312,7 @@ function openSchedAdd(pre) {
     const pool = f.s ? empsSorted(false).filter(e => (e.stores || []).includes(f.s)).sort((a, b) => (canShift(b, f.sh) ? 1 : 0) - (canShift(a, f.sh) ? 1 : 0)) : [];
     f.es = f.es.filter(id => pool.some(e => e.id === id));
     const sel = f.es.map(id => ({ ...empOf(id), id })).filter(e => e.name);
+    if (f.hrs === '' && slotDef(f.s, f.sh, f.role)?.hrs) f.hrs = String(slotDef(f.s, f.sh, f.role).hrs);
     if (f.hrs === '' && sel.length && sel[0].dh) f.hrs = String(sel[0].dh);
     if (f.rep === 'weekly' && !f.wds) f.wds = [new Date(f.d + 'T12:00:00').getDay()];
     const chipsOf = (arr, cur, attr, colorFn) => arr.map(v => `<button class="chip ${cur === v ? 'on' : ''}" data-${attr}="${esc(v)}" ${cur === v ? '' : `style="background:${colorFn(v)}"`}>${esc(v)}</button>`).join('');
@@ -1484,7 +1354,7 @@ function openSchedAdd(pre) {
       const upd = {}, ts = Date.now(); let n = 0, skip = 0;
       dates.forEach(d => { const ym = ymOf(d); watchPays(ym);
         sel.forEach(e => { if (shiftsOf(ym).some(x => x.e === e.id && x.d === d && slotOf(x) === f.sh)) { skip++; return; }
-          upd[`lg_sched/shifts/${ym}/p${rid()}${n}`] = { d, s:f.s, e:e.id, en:e.name, sh:f.sh, role:f.role, hrs:h, n:'', plan:true, by:S.me.name, ts:ts + n }; n++; }); });
+          upd[`lg_sched/shifts/${ym}/p${rid()}${n}`] = { d, s:f.s, e:e.id, en:e.name, sh:f.sh, role:f.role, ...slotInfo(f.s, f.sh, f.role), hrs:h, n:'', plan:true, by:S.me.name, ts:ts + n }; n++; }); });
       if (!n) return toast('這些班都已經排過了');
       $('k-save').disabled = true;
       try { await update(ref(db), upd); toast(`✅ 排了 ${n} 個班${skip ? `（${skip} 個同時段已經有了，跳過）` : ''}`); setTimeout(() => (pre.back || closeSheet)(), 60); }
@@ -1521,7 +1391,7 @@ function payTabHtml(ym) {
     <div class="sum3"><div><small>${future ? '預估應發' : `${m} 月應發`}</small><b class="exp">${fmt(due)}</b></div><div><small>已發（含預支）</small><b>${fmt(out)}</b></div><div><small>還沒發</small><b class="${left ? 'warn-txt' : ''}" style="font-size:1.05rem">${fmt(left)}</b></div></div>
     <div class="card"><h2>${ps0 ? esc(storeOf(ps0).name) + ' ' : ''}${m} 月・還沒發 <small>${todo.length} 人${rev > 0 ? `・人事占營業額 ${Math.round(due / rev * 1000) / 10}%` : ''}</small></h2>${rows || (done.length ? '<div class="empty">🎉 這個月都發完了</div>' : '<div class="empty">還沒有員工</div>')}</div>
     ${done.length ? `<div class="card done-card"><h2>✓ 已發薪 <small>${done.length} 人・點進去可以看明細</small></h2>${done.map(rowHtml).join('')}</div>` : ''}
-    <div class="muted" style="text-align:center;line-height:1.7">時薪的人照班表的時數自動算；有請假、代班就去「排班」改。<br>月薪的人固定，請假或加班用「扣款／加班」調整。<br>按「發薪水」和「預支」才會記一筆「${esc(salaryCat())}」支出，備註只寫「人事」。</div>`;
+    <div class="muted" style="text-align:center;line-height:1.7">時薪的人照班表的時數自動算；有請假、代班就到「排班表」改。<br>月薪的人固定，請假或加班用「扣款／加班」調整。<br>按「發薪水」和「預支」才會記一筆「${esc(salaryCat())}」支出，備註只寫「人事」。</div>`;
 }
 
 function openEmp(id, preStore) {
@@ -1557,7 +1427,7 @@ function openEmp(id, preStore) {
       if (f.dh && !(dh > 0 && dh <= 16)) return toast('一班的時數不對');
       if (pay && !(rate > 0)) return toast('請填薪水金額');
       const eid = id || 'e' + rid(), upd = {};
-      upd[`lg_sched/staff/${eid}`] = { name, stores:f.stores, shift:f.shift, dh:f.dh ? dh : null, active:f.active, order:o?.order || Date.now() };
+      upd[`lg_sched/staff/${eid}`] = { ...((S.staff || {})[eid] || {}), name, stores:f.stores, shift:f.shift, dh:f.dh ? dh : null, active:f.active, order:o?.order || Date.now() };
       if (pay) {
         const hist = { ...((S.payinfo || {})[eid]?.hist || {}) };
         if (!Object.keys(hist).length || f.type === '月薪' || o?.type !== f.type) { Object.keys(hist).forEach(k => delete hist[k]); hist['2000-01-01'] = rate; }
@@ -1692,6 +1562,7 @@ function openShiftEdit(ym, id, back) {
       if (f.hrs === '' || !(h >= 0 && h <= 16)) return toast('時數不對');
       if ($('u-rate') && !(r > 0)) return toast('時薪不對');
       const nx = { ...x, hrs:h, s:f.s, sh:f.sh, role:f.role, n:f.n.trim(), adj:true, ph:x.ph ?? x.hrs }; delete nx.r;
+      if (f.s !== x.s || f.sh !== slotOf(x) || f.role !== (x.role || '')) { delete nx.sl; delete nx.a; delete nx.b; Object.assign(nx, slotInfo(f.s, f.sh, f.role)); }
       const upd = { [`lg_sched/shifts/${ym}/${id}`]: nx };
       if ($('u-rate')) upd[`lg_payroll/srate/${ym}/${id}`] = r !== rateAt(x.e, x.d) ? r : null;
       try { await update(ref(db), upd); (S.shifts[ym] = S.shifts[ym] || {})[id] = nx; toast('✅ 改好了'); (back || closeSheet)(); }
@@ -2433,7 +2304,7 @@ function setMe(box) {
 function doLogout() {
   if (!confirm(`要登出「${S.me?.name || ''}」換別人用嗎？`)) return;
   S.watching.clear(); S.months = {}; S.payWatching.clear(); S.pays = {}; S.shifts = {}; S.srate = {}; S.staff = {}; S.payinfo = {}; S.emps = {}; S.hrOn = false;
-  S.hrStore = ''; S.hrTab = 'sched'; S.hrWeek = ''; S.oWatch = new Set(); S.orders = {}; S.reqs = {}; S.vOn = false; S.skOn = false; S.cWatch = new Set(); S.counts = {}; signOut(auth);
+  S.hrStore = ''; S.hrTab = 'pay'; S.setup = {}; S.oWatch = new Set(); S.orders = {}; S.reqs = {}; S.vOn = false; S.skOn = false; S.cWatch = new Set(); S.counts = {}; signOut(auth);
 }
 async function saveCfg(patch, msg) { try { await update(ref(db, 'lg_config'), patch); Object.assign(S.cfg, patch); toast(msg || '✅ 已儲存'); render(); } catch (e) { alert('儲存失敗：' + (e.code || e.message)); } }
 function setStores(box) {
@@ -2443,16 +2314,15 @@ function setStores(box) {
       <div class="grow"><input class="tin" data-f="name" value="${esc(s.name)}" style="padding:8px"><input class="tin" data-f="aliases" value="${esc(s.aliases || '')}" placeholder="簡稱（逗號分開，可空白）" style="padding:6px 8px;margin-top:4px;font-size:0.85rem">
         <div class="muted" style="font-size:.78rem;margin-top:6px"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-f="back" ${isBack(s.id) ? 'checked' : ''}> 收入用回推（每班數抽屜現金＋支出＝收入）</label></div>
         <div class="muted" style="font-size:.78rem;margin-top:6px">公休日 ${[0, 1, 2, 3, 4, 5, 6].map(w => `<button class="chip ${closedOf(s.id).includes(w) ? 'on' : ''}" style="padding:2px 7px;min-height:30px;font-size:.8rem" data-cw="${w}">${WD[w]}</button>`).join('')}</div>
-        <div style="display:flex;gap:4px;margin-top:8px;font-size:.72rem;color:var(--muted)"><span style="flex:1">排班時段（排班表用）</span><span style="flex:1">崗位（排班表用）</span></div>
-        <div style="display:flex;gap:4px;margin-top:2px"><input class="tin" data-f="slots" value="${esc(slotsOf(s.id).join('、'))}" placeholder="排班時段：不分" title="排班時段" style="padding:6px 8px;font-size:0.85rem"><input class="tin" data-f="roles" value="${esc(rolesOf(s.id).join('、'))}" placeholder="崗位：不分" title="崗位" style="padding:6px 8px;font-size:0.85rem"></div></div>
+      </div>
       <div style="text-align:center;font-size:0.7rem;color:var(--muted);width:76px">收入班別<br>（記帳用）<input class="tin" data-f="ishift" value="${esc(incShiftsOf(s.id).join('、'))}" placeholder="不分" style="padding:6px 4px;font-size:.85rem;text-align:center;margin-top:2px"></div>
       <div style="display:flex;flex-direction:column;gap:2px"><button class="btn" style="padding:4px 8px" data-mv="-1" ${i ? '' : 'disabled'}>↑</button><button class="btn" style="padding:4px 8px" data-mv="1" ${i < ss.length - 1 ? '' : 'disabled'}>↓</button></div></div>`).join('')}
     <div class="row" style="margin-top:12px"><button class="btn" id="st-add">＋ 新增一間店</button><button class="btn pri" id="st-save">儲存</button></div>
-    <div class="muted" style="margin-top:10px;line-height:1.7">「收入班別」寫這家收入分哪幾班，例如「早、午、晚」，記帳時會分欄填；空著就是不分。<br>「公休日」點一下變粉紅＝那天固定休息（昨天沒記帳不會提醒、月薪的工作天也照這個算）。<br>每間店下面兩格是<b>排班</b>用的：左邊「時段」（例如 早班、晚班），右邊「崗位」（例如 內場、外場），用頓號分開，空著就是不分。<br>店不再營業的話，改名成「（停業）原店名」就好，不要刪，以前的紀錄才看得到。</div></div>`;
+    <div class="muted" style="margin-top:10px;line-height:1.7">「收入班別」寫這家收入分哪幾班，例如「早、午、晚」，記帳時會分欄填；空著就是不分。<br>「公休日」點一下變粉紅＝那天固定休息（昨天沒記帳不會提醒、月薪的工作天也照這個算）。<br>排班的時段和崗位，到「排班表 → 時段設定」改。<br>店不再營業的話，改名成「（停業）原店名」就好，不要刪，以前的紀錄才看得到。</div></div>`;
   box.querySelectorAll('[data-f="shifts"]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   box.querySelectorAll('[data-cw]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   const collect = () => { const out = {}; box.querySelectorAll('[data-sid]').forEach((row, i) => { const id = row.dataset.sid;
-    out[id] = { ...(S.cfg.stores[id] || {}), closed:[...row.querySelectorAll('[data-cw].on')].map(b => b.dataset.cw).join(','), slots:splitL(row.querySelector('[data-f=slots]').value).join('、'), roles:splitL(row.querySelector('[data-f=roles]').value).join('、'), name:row.querySelector('[data-f=name]').value.trim() || '未命名', aliases:row.querySelector('[data-f=aliases]').value.trim(), color:row.querySelector('[data-f=color]').value, ishift:splitCats(row.querySelector('[data-f=ishift]').value).join('、'), back:row.querySelector('[data-f=back]').checked, shifts:!!splitCats(row.querySelector('[data-f=ishift]').value).length, order:i + 1 }; }); return out; };
+    out[id] = { ...(S.cfg.stores[id] || {}), closed:[...row.querySelectorAll('[data-cw].on')].map(b => b.dataset.cw).join(','), name:row.querySelector('[data-f=name]').value.trim() || '未命名', aliases:row.querySelector('[data-f=aliases]').value.trim(), color:row.querySelector('[data-f=color]').value, ishift:splitCats(row.querySelector('[data-f=ishift]').value).join('、'), back:row.querySelector('[data-f=back]').checked, shifts:!!splitCats(row.querySelector('[data-f=ishift]').value).length, order:i + 1 }; }); return out; };
   box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const row = b.closest('[data-sid]'); const mv = Number(b.dataset.mv);
     const stores = collect(); const ids = Object.keys(stores); const i = ids.indexOf(row.dataset.sid); const j = i + mv; [ids[i], ids[j]] = [ids[j], ids[i]];
     ids.forEach((id, k) => stores[id].order = k + 1); saveCfg({ stores }, '已調整順序'); });
