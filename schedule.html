@@ -331,7 +331,7 @@ function openSlots() {
   const html = () => { show(`${storeName(sid)}・時段設定`, `<p class="note">一個班填一格。有分內場、外場就各開一格。</p><div id="sg">${rows.map((s, i) => `<div class="slot" data-i="${i}"><div class="g">
     <label>名稱（可不填）<input data-f="n" maxlength="8" value="${esc(s.n)}" placeholder="例：晚班"></label><label>崗位（可不填）<input data-f="role" maxlength="6" value="${esc(s.role)}" placeholder="例：內場"></label>
     <label>開始<input type="time" data-f="a" value="${esc(s.a)}"></label><label>結束<input type="time" data-f="b" value="${esc(s.b)}"></label>
-    <label>計薪時數<input type="number" inputmode="decimal" step="0.5" min="0.5" max="16" data-f="hrs" value="${s.hrs || ''}"></label><label>需要幾人<input type="number" inputmode="numeric" min="1" max="20" data-f="need" value="${s.need || 1}"></label></div>
+    <label>計薪時數<input type="number" inputmode="decimal" step="0.5" min="0.5" max="16" data-f="hrs" value="${s.hrs || ''}"></label><label>需要幾人<input type="number" inputmode="numeric" min="0" max="20" data-f="need" value="${s.need ?? 1}"></label></div>
     <button data-del style="margin-top:8px">刪除這個時段</button></div>`).join('')}</div><button id="s-add" style="width:100%">＋ 新增時段</button>
     <label class="ck" style="margin-top:12px"><input type="checkbox" id="s-fix" checked> 今天起已經排好的班，也照新的時間和時數更新</label>
     <p class="note">計薪時數會照時間自動算；中間有休息不計薪，就自己改小。個別調整過時數的班不會被動到。</p>
@@ -342,12 +342,12 @@ function openSlots() {
     $('s-c').onclick = () => dlg.close(); $('s-ok').onclick = ok; };
   const ok = async () => {
     if (!rows.length) return toast('至少要有一個時段');
-    if (rows.some(r => !r.a || !r.b)) return toast('每個時段都要填開始和結束時間');
-    if (rows.some(r => !(r.hrs > 0 && r.hrs <= 16))) return toast('計薪時數請填 0.5 到 16');
-    const val = {}, upd = {}; rows.forEach((r, i) => val[r.id] = { n:r.n || '', role:r.role || '', a:r.a, b:r.b, hrs:r.hrs, need:Math.max(1, Math.round(r.need) || 1), o:i });
+    if (rows.some(r => !r.a !== !r.b || (!r.a && !r.n))) return toast('請填開始和結束時間；還沒決定的話，至少填名稱');
+    if (rows.some(r => r.a && !(r.hrs > 0 && r.hrs <= 16))) return toast('計薪時數請填 0.5 到 16');
+    const val = {}, upd = {}; rows.forEach((r, i) => val[r.id] = { n:r.n || '', role:r.role || '', a:r.a || '', b:r.b || '', hrs:+r.hrs || 0, need:Math.max(0, Math.round(r.need) || 0), o:i });
     upd[`lg_sched/setup/${sid}/slots`] = val; $('s-ok').disabled = true;
     try { if ($('s-fix').checked) for (let i = 0; i < 4; i++) { const ym = shiftYm(ymOf(today()), i), all = (await get(ref(db, 'lg_sched/shifts/' + ym))).val() || {}; S.shifts[ym] = all;
-      Object.entries(all).forEach(([id, x]) => { if (!x || x.s !== sid || x.d < today() || x.adj || !(x.hrs > 0)) return; const r = rows.find(z => z.was && inSlot(x, z.was)); if (r) upd[pShift(x.d, id)] = { ...x, sl:r.id, sh:slotName(r), role:r.role || '', a:r.a, b:r.b, hrs:r.hrs }; }); } }
+      Object.entries(all).forEach(([id, x]) => { if (!x || x.s !== sid || x.d < today() || x.adj || !(x.hrs > 0)) return; const r = rows.find(z => z.was && inSlot(x, z.was)); if (r && r.a) upd[pShift(x.d, id)] = { ...x, sl:r.id, sh:slotName(r), role:r.role || '', a:r.a, b:r.b, hrs:r.hrs }; }); } }
     catch { $('s-ok').disabled = false; return toast('讀取班表失敗，請再試一次'); }
     if (await save(upd, '時段已儲存')) dlg.close(); else $('s-ok').disabled = false; };
   html();
@@ -421,7 +421,7 @@ function openPaste() {
     $('t-g').onclick = async () => { const map = {}, upd = {}, made = []; let cnt = 0, skip = 0;
       for (const [i, n] of names.entries()) { const v = $('q' + i).value; if (!v) return toast(`請選「${n}」是誰`); if (v === '-') continue; if (v === '+') { const id = 'e' + rid() + i, e = { name:n, stores:[sid], shift:'都可以', active:true, order:Date.now() + i }; upd['lg_sched/staff/' + id] = e; map[n] = { ...e, id }; } else map[n] = { ...S.staff[v], id:v }; }
       try { for (const ym of new Set(l.map(x => ymOf(x.k)))) if (!S.shifts[ym]) { S.shifts[ym] = (await get(ref(db, 'lg_sched/shifts/' + ym))).val() || {}; need(ym); } } catch { return toast('讀取班表失敗，請再試一次'); }
-      const sl = needSetup(sid) ? [] : rawSlots(sid);
+      const first = needSetup(sid), sl = rawSlots(sid).map((s, i) => first ? { n:s.n, role:s.role, a:'', b:'', hrs:0, need:0, o:i, id:s.id } : s);
       l.forEach(x => { if (!sl.some(s => s.a === x.a && s.b === x.b && (s.role || '') === role)) { const s = { id:'t' + rid() + sl.length, n:'', role, a:x.a, b:x.b, hrs:calcH(x.a, x.b), need:1, o:sl.length }; sl.push(s); made.push(s); } });
       if (made.length) upd[`lg_sched/setup/${sid}/slots`] = Object.fromEntries(sl.map(({ id, ...s }) => [id, s]));
       l.forEach(x => { const e = map[x.n]; if (!e) return; const s = sl.find(z => z.a === x.a && z.b === x.b && (z.role || '') === role); if (clash(e.id, x.k, s) || onDay(x.k).some(z => z.e === e.id && z.s === sid && !z.a && z.hrs > 0)) { skip++; return; } upd[pShift(x.k, 'p' + rid() + cnt)] = newShift(sid, x.k, s, e, +s.hrs, { sl:s.id }); cnt++; });
